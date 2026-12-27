@@ -1,7 +1,7 @@
 // Cutting Chai: drawing, sound, rules and screens. No libraries.
-import{G,TIER,ROUNDS,today,dateOf,plan}from'/cutting-chai/daily.js?v=12';
-import{registerOffline}from'/assets/forge.js?v=12';
-import{CAST,MOOD,paintFriend}from'/assets/friends.js?v=12';
+import{G,TIER,ROUNDS,today,dateOf,plan}from'/cutting-chai/daily.js?v=13';
+import{registerOffline}from'/assets/forge.js?v=13';
+import{CAST,MOOD,paintFriend}from'/assets/friends.js?v=13';
 
 const $=i=>document.getElementById(i),cv=$('c'),TAU=Math.PI*2;
 let X=cv.getContext('2d');
