@@ -1,5 +1,5 @@
 // Checks that the puzzle files the games need are really there. Runs in the visitor's browser, against this same site.
-import { localDate, addDays } from "/assets/forge.js?v=10";
+import { localDate, addDays, dayNumber } from "/assets/forge.js?v=11";
 
 const list = document.getElementById("checks");
 const row = (state, label, note) => {
@@ -13,30 +13,23 @@ const get = async url => { const r = await fetch(url, { cache: "no-store" }); if
 
 const today = localDate();
 const results = [];
-let repeatToday = false;
-for (const [label, date] of [["Today's puzzle", today], ["Tomorrow's puzzle", addDays(today, 1)]]) {
-  try {
-    const p = await get(`/lineup/puzzles/${date}.json`);
-    const ok = Array.isArray(p.items) && p.items.length === 5;
-    if (ok && p.repeat && date === today) repeatToday = true;
-    results.push(row(!ok ? "bad" : p.repeat ? "warn" : "ok", label, !ok ? "Looks wrong" : p.repeat ? "Repeat of an earlier one" : p.source === "fallback" ? "Ready, from our backup set" : "Ready, new"));
-  } catch { results.push(row("bad", label, "Missing")); }
-}
 try {
-  const m = await get("/lineup/puzzles/index.json");
-  const dates = m.dates || [], ahead = dates.filter(d => d > today).length;
-  results.push(row(ahead >= 3 ? "ok" : "warn", "Written ahead", `${ahead} ${ahead === 1 ? "day" : "days"}`));
-  results.push(row("ok", "Past lineups", `${dates.filter(d => d < today).length} puzzles`));
-} catch { results.push(row("bad", "Past lineups", "Unavailable")); }
+  const { puzzleFor, FIRST } = await import("/lineup/daily.js?v=11");
+  for (const [label, date] of [["The Lineup today", today], ["The Lineup tomorrow", addDays(today, 1)]]) {
+    const p = date >= FIRST ? puzzleFor(date) : await get(`/lineup/puzzles/${date}.json`);
+    const ok = Array.isArray(p.items) && p.items.length === 5;
+    results.push(row(ok ? "ok" : "bad", label, ok ? `#${dayNumber(date)} ready` : "Looks wrong"));
+  }
+} catch { results.push(row("bad", "The Lineup", "Unavailable")); }
 
 try {
-  const { today: chaiDay, plan, ROUNDS } = await import("/cutting-chai/daily.js?v=10");
+  const { today: chaiDay, plan, ROUNDS } = await import("/cutting-chai/daily.js?v=11");
   const n = chaiDay(), ok = plan(n).length === ROUNDS && (await fetch("/cutting-chai/game.js", { cache: "no-store" })).ok;
   results.push(row(ok ? "ok" : "bad", "Cutting Chai", ok ? `Chai #${n} ready` : "Looks wrong"));
 } catch { results.push(row("bad", "Cutting Chai", "Unavailable")); }
 
 try {
-  const { today: day, pair } = await import("/slightly-bigger/daily.js?v=10");
+  const { today: day, pair } = await import("/slightly-bigger/daily.js?v=11");
   const n = day(), ok = pair(n).every(Boolean) && (await fetch("/slightly-bigger/things.js", { cache: "no-store" })).ok;
   results.push(row(ok ? "ok" : "bad", "Slightly Bigger", ok ? `Day ${n} ready` : "Looks wrong"));
 } catch { results.push(row("bad", "Slightly Bigger", "Unavailable")); }
@@ -47,5 +40,5 @@ try {
 } catch { results.push(row("bad", "Clean Deck Daily", "Unavailable")); }
 
 const bad = results.includes("bad");
-document.getElementById("overall").textContent = bad ? "Something needs attention. The Lineup will use a backup puzzle if today's is missing." : repeatToday ? "Today's games are ready. The Lineup is repeating an earlier puzzle today." : "All good. Today's games are ready.";
+document.getElementById("overall").textContent = bad ? "Something needs attention." : "All good. Today's games are ready.";
 document.getElementById("when").textContent = "Checked " + new Date().toLocaleTimeString([], { hour: "2-digit", minute: "2-digit" });
