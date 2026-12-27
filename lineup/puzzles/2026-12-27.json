@@ -32,5 +32,6 @@
       "display": "about 0.3 km/h"
     }
   ],
-  "source": "fallback"
+  "source": "fallback",
+  "repeat": true
 }

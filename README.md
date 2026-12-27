@@ -10,9 +10,10 @@ There is no server and no account. The site is plain files on GitHub Pages.
 
 ### The Lineup
 
-- A scheduled GitHub Action (`.github/workflows/daily-puzzle.yml`) runs `scripts/generate-lineup.mjs` every few hours. It makes sure puzzle files exist for the next two days, asks Google's Gemini model for a puzzle, has a second Gemini pass with Google Search check the facts, and commits the result to `lineup/puzzles/`.
-- Each player's browser asks for the puzzle for **its own local date**, so the new puzzle appears at the player's own midnight. Puzzles are written two days ahead, so every time zone is covered and nobody ever waits for one to be generated.
-- If a puzzle cannot be generated, a backup from `lineup/data/fallback.json` is committed instead, so a day is never empty.
+- A scheduled GitHub Action (`.github/workflows/daily-puzzle.yml`) runs `scripts/generate-lineup.mjs` every few hours. It makes sure puzzle files exist for the next seven days, asks Google's Gemini model for a puzzle, has a second Gemini pass with Google Search check the facts, and commits the result to `lineup/puzzles/`.
+- Each player's browser asks for the puzzle for **its own local date**, so the new puzzle appears at the player's own midnight. Puzzles are written up to seven days ahead, so every time zone is covered and nobody ever waits for one to be generated.
+- If a puzzle cannot be generated, a backup from `lineup/data/fallback.json` is committed instead, so a day is never empty. There are 60, and the one used longest ago always comes next. Sources for 50 of them are in `lineup/data/sources.md`.
+- When a Gemini model is busy the next one is tried, and a puzzle whose facts could not be checked is not used.
 - Stats and streaks live in the browser's local storage. Nothing about players is sent anywhere.
 
 ### Cutting Chai
@@ -79,4 +80,4 @@ node tests/e2e.cjs
 
 ## Honest limits
 
-AI writes and checks the puzzles, which lowers wrong facts but cannot remove them. The repository is public, so tomorrow's puzzle can be read in it up to two days early. GitHub may pause scheduled workflows after a long stretch with no repository activity.
+AI writes and checks the puzzles, which lowers wrong facts but cannot remove them. The repository is public, so tomorrow's puzzle can be read in it up to a week early. GitHub may pause scheduled workflows after a long stretch with no repository activity.

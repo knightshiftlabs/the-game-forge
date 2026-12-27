@@ -78,6 +78,11 @@ test("validatePuzzle: lenient mode (stored puzzles) keeps live puzzles but still
   assert.equal(validatePuzzle(evil, { strict: false }).ok, false);
 });
 
+test("validatePuzzle: years may be close together as numbers", () => {
+  const items = [2017, 2012, 2009, 2003, 1995].map((v, i) => ({ name: "Film " + i, value: v, display: String(v) }));
+  assert.equal(validatePuzzle(goodCandidate({ question: "Rank these 5 films from newest to oldest", criteria: "Year released", items })).ok, true);
+});
+
 test("cleanTheme: plain words only", () => {
   for (const ok of ["IPL", "Cannes Film Festival", "Rock & Roll", "Formula 1", "Tamil cinema", "Pokémon"]) assert.equal(cleanTheme(ok), ok, ok);
   for (const bad of ["", "a", "x".repeat(41), "<img src=x>", 'say "hi"', "back`tick", "a{b}", "a;b", "http://x.y", "a$b", "a\\b"]) assert.equal(cleanTheme(bad), null, bad);
@@ -88,16 +93,18 @@ test("cleanTheme: plain words only", () => {
 
 
 test("backup puzzles: every one passes the strict rules, and they rotate without repeating a recent one", () => {
-  assert.ok(POOL.length >= 10);
+  assert.ok(POOL.length >= 60);
   POOL.forEach((p, i) => assert.equal(validatePuzzle(p).ok, true, "backup " + i + ": " + (validatePuzzle(p).reason || "")));
-  const seen = new Set();
+  const seen = new Set(), used = [];
   let d = TODAY;
-  for (let i = 0; i < POOL.length; i++) { seen.add(pickFallback(d, POOL).question); d = addDays(d, 1); }
-  assert.equal(seen.size, new Set(POOL.map(p => p.question)).size);
+  for (let i = 0; i < POOL.length; i++) { const p = pickFallback(d, POOL, used); assert.equal(p.repeat, false); used.push(p); seen.add(POOL.findIndex(q => q.question === p.question && q.items[0].name === p.items[0].name && q.items[1].name === p.items[1].name)); d = addDays(d, 1); }
+  const back = pickFallback(d, POOL, used);
+  assert.equal(back.repeat, true); assert.deepEqual(back.items, used[0].items, "then the one from longest ago");
+  assert.equal(seen.size, POOL.length, "every backup gets a turn before any comes back");
   const p = pickFallback("2026-06-04", POOL);
   assert.equal(p.dayNum, 1);
-  const recent = [pickFallback("2026-07-01", POOL).question];
-  assert.notEqual(pickFallback("2026-07-01", POOL, recent).question, recent[0]);
+  const recent = [pickFallback("2026-07-01", POOL)];
+  assert.notDeepEqual(pickFallback("2026-07-01", POOL, recent).items, recent[0].items);
   assert.equal(pickFallback("2026-05-01", POOL).date, "2026-05-01"); // before launch day still works
 });
 

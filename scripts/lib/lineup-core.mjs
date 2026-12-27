@@ -110,7 +110,9 @@ function validatePuzzle(p, { strict = true } = {}) {
     const abs = values.map(Math.abs).filter(v => v > 0);
     if (abs.length === 5) {
       const max = Math.max(...abs), min = Math.min(...abs);
-      if (max > 1000 && max / min < 1.2) return fail(`values too clustered: ${min} to ${max}`);
+      // Years are always close together as numbers, so a "newest to oldest" question is let through.
+      const years = /\b(newest|oldest|earliest|latest|most recent|year)\b/.test(text) && values.every(v => Number.isInteger(v) && v >= 1000 && v <= 2100);
+      if (!years && max > 1000 && max / min < 1.2) return fail(`values too clustered: ${min} to ${max}`);
     }
   }
 
