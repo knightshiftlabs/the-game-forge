@@ -254,8 +254,8 @@ const finish = async (page, spots) => { await fill(page, spots); await page.wait
     assert.equal(await page.evaluate(() => document.activeElement.id), "w", "the keyboard must open");
     await page.waitForFunction(() => ["r-lo", "r-hi"].every(i => document.getElementById(i).naturalWidth > 0), null, { timeout: 5000 });
     assert.match(await say(page, "blorbo"), /don’t know “blorbo”/); await say(page, "<img src=x>"); assert.equal(await page.$$eval("#say *", e => e.length), 0);
-    await say(page, "coin"); assert.match(await say(page, "coins"), /already used/); assert.match(await say(page, "ant"), /smaller/); assert.match(await say(page, "london"), /Press again/);
-    await say(page, "mug"); await say(page, "Dog"); assert.equal(await page.textContent("#count"), "3");
+    await say(page, "dog"); assert.match(await say(page, "dogs"), /already used/); assert.match(await say(page, "ant"), /smaller/); assert.match(await say(page, "london"), /Press again|is bigger than/);
+    await say(page, "person"); await say(page, "Car"); assert.equal(await page.textContent("#count"), "3");
     await page.goto(base + "/"); await page.waitForFunction(() => /paused at 3 things/.test(document.getElementById("bigger-state").textContent));
     await page.goto(base + "/slightly-bigger/?test"); await page.waitForFunction(() => document.getElementById("b-daily").textContent === "Carry on"); await page.click("#b-daily"); assert.equal(await page.textContent("#count"), "3");
     await say(page, "house"); await page.evaluate(() => { __sb.run.left = .1; }); await over(page);
@@ -278,15 +278,15 @@ const finish = async (page, spots) => { await fill(page, spots); await page.wait
 
   await test("Slightly Bigger: survives broken saves and blocked storage", async (page, base, { errors }) => {
     await page.addInitScript(() => { try { localStorage.setItem("sb_days", '{"1":5,"2":{"c":"x"}}'); localStorage.setItem("sb_found", "{}"); localStorage.setItem("sb_run", '{"lo":"coin","chain":7}'); localStorage.setItem("sb_set", "[]"); } catch {} Object.defineProperty(window, "sessionStorage", { get() { throw new Error("no"); } }); });
-    await page.goto(base + "/slightly-bigger/?test"); await page.click("#b-stats"); await page.keyboard.press("Escape"); await page.click("#b-daily"); await say(page, "coin"); assert.equal(await page.textContent("#count"), "1");
+    await page.goto(base + "/slightly-bigger/?test"); await page.click("#b-stats"); await page.keyboard.press("Escape"); await page.click("#b-daily"); await say(page, "dog"); assert.equal(await page.textContent("#count"), "1");
     const p2 = await page.context().newPage(); p2.on("pageerror", e => errors.push(e.message)); await p2.addInitScript(() => Object.defineProperty(window, "localStorage", { get() { throw new Error("no"); } }));
-    await p2.goto(base + "/slightly-bigger/?test"); await p2.click("#b-daily"); await say(p2, "coin"); assert.equal(await p2.textContent("#count"), "1");
+    await p2.goto(base + "/slightly-bigger/?test"); await p2.click("#b-daily"); await say(p2, "dog"); assert.equal(await p2.textContent("#count"), "1");
     assert.deepEqual(errors, []);
   }, browser, port, { context: still });
 
   await test("Slightly Bigger opens offline after one visit", async (page, base) => {
     await page.goto(base + "/slightly-bigger/?test"); await page.evaluate(() => navigator.serviceWorker.register("/sw.js").then(() => navigator.serviceWorker.ready)); await page.waitForTimeout(2500);
-    await page.context().setOffline(true); await page.reload(); await page.click("#b-daily"); await say(page, "coin"); assert.equal(await page.textContent("#count"), "1");
+    await page.context().setOffline(true); await page.reload(); await page.click("#b-daily"); await say(page, "dog"); assert.equal(await page.textContent("#count"), "1");
     await page.context().setOffline(false);
   }, browser, port, { noRoute: true, allowConsole: true, context: { serviceWorkers: "allow", ...still } });
 

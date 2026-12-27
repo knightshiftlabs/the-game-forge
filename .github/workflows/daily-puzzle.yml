@@ -1,8 +1,8 @@
 # Makes The Lineup's daily puzzles ahead of time and commits them to the repo.
 #
-# Runs every 3 hours. Each run does nothing if today and the next two days (UTC) already have a puzzle,
-# so most runs finish in seconds with no commit. If generation fails, the run is marked failed (GitHub emails
-# the repository owner) and, for today and tomorrow, a backup puzzle is committed so the game never has a blank day.
+# Runs every 3 hours. Each run does nothing if today and the next seven days (UTC) already have a puzzle,
+# so most runs finish in seconds with no commit. If today or tomorrow would be empty, a backup puzzle is
+# committed and the run is marked failed (GitHub emails the repository owner). Later days just wait for the next run.
 #
 # Needs one repository secret:  GEMINI_API_KEY   (Settings -> Secrets and variables -> Actions -> New repository secret)
 # Optional repository variable: GEMINI_MODEL     (a model name to try first, e.g. when Google retires one)
@@ -24,7 +24,7 @@ concurrency:
 jobs:
   generate:
     runs-on: ubuntu-latest
-    timeout-minutes: 10
+    timeout-minutes: 15
     steps:
       - uses: actions/checkout@v4
 

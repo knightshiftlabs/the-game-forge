@@ -33,15 +33,17 @@ function fake(handler) {
   };
   return { call, calls };
 }
+// A different good puzzle every time, because close repeats are refused.
+const numbered = n => good({ items: good().items.map(i => ({ ...i, name: `${i.name} ${n}` })) });
 const okVerify = JSON.stringify({ all_correct: true, issues: [] });
 const MODELS = ["m1", "m2"];
 
 function readDay(dir, d) { return JSON.parse(fs.readFileSync(path.join(dir, d + ".json"), "utf8")); }
 
-test("a normal run writes today and the next two days, fact-checked, and a second run does nothing", async () => {
+test("a normal run writes today and the days after, fact-checked, and a second run does nothing", async () => {
   const dir = tmpDir();
-  const f = fake((m, p, o) => (o.search ? okVerify : JSON.stringify(good())));
-  const s = await run({ dir, today: TODAY, call: f.call, models: MODELS, pool: POOL, log: silent });
+  const f = fake((m, p, o, n) => (o.search ? okVerify : JSON.stringify(numbered(n))));
+  const s = await run({ dir, today: TODAY, ahead: 2, call: f.call, models: [...MODELS], wait: async () => {}, pool: POOL, log: silent });
   assert.deepEqual(s.created, [TODAY, addDays(TODAY, 1), addDays(TODAY, 2)]);
   assert.deepEqual(s.fallback, []);
   const p = readDay(dir, TODAY);
@@ -55,7 +57,7 @@ test("a normal run writes today and the next two days, fact-checked, and a secon
   assert.ok(!fs.readdirSync(dir).some(n => n.endsWith(".tmp")), "no temporary files left");
 
   const before = f.calls.length;
-  const s2 = await run({ dir, today: TODAY, call: f.call, models: MODELS, pool: POOL, log: silent });
+  const s2 = await run({ dir, today: TODAY, ahead: 2, call: f.call, models: [...MODELS], wait: async () => {}, pool: POOL, log: silent });
   assert.equal(f.calls.length, before, "nothing asked of Gemini the second time");
   assert.deepEqual(s2.created, []);
 });
@@ -64,7 +66,7 @@ test("existing puzzles are never overwritten, even when the model would give som
   const dir = tmpDir();
   fs.writeFileSync(path.join(dir, TODAY + ".json"), JSON.stringify({ ...good(), date: TODAY, dayNum: 190, source: "seed", category: "Keep me" }));
   const f = fake((m, p, o) => (o.search ? okVerify : JSON.stringify(good({ question: "Rank these 5 rivers from longest to shortest" }))));
-  await run({ dir, today: TODAY, call: f.call, models: MODELS, pool: POOL, log: silent });
+  await run({ dir, today: TODAY, call: f.call, models: [...MODELS], wait: async () => {}, pool: POOL, log: silent });
   assert.equal(readDay(dir, TODAY).category, "Keep me");
 });
 
@@ -72,7 +74,7 @@ test("the category is chosen by us, not by the model, and recent categories feed
   const dir = tmpDir();
   fs.writeFileSync(path.join(dir, addDays(TODAY, -1) + ".json"), JSON.stringify({ ...good(), category: "Wildlife", date: addDays(TODAY, -1), source: "ai" }));
   const f = fake((m, p, o) => (o.search ? okVerify : JSON.stringify(good({ category: "Model Chose This" }))));
-  await run({ dir, today: TODAY, ahead: 0, call: f.call, models: MODELS, pool: POOL, log: silent });
+  await run({ dir, today: TODAY, ahead: 0, call: f.call, models: [...MODELS], wait: async () => {}, pool: POOL, log: silent });
   const p = readDay(dir, TODAY);
   assert.notEqual(p.category, "Model Chose This");
   assert.notEqual(p.category, "Wildlife");
@@ -82,20 +84,20 @@ test("the category is chosen by us, not by the model, and recent categories feed
 test("Gemini down: today and tomorrow get backup puzzles, the day after waits for the next run", async () => {
   const dir = tmpDir();
   const f = fake(() => { throw new GeminiError(503, "overloaded"); });
-  const s = await run({ dir, today: TODAY, call: f.call, models: MODELS, pool: POOL, log: silent });
+  const s = await run({ dir, today: TODAY, call: f.call, models: [...MODELS], wait: async () => {}, pool: POOL, log: silent });
   assert.deepEqual(s.fallback, [TODAY, addDays(TODAY, 1)]);
-  assert.deepEqual(s.pending, [addDays(TODAY, 2)]);
+  assert.deepEqual(s.pending, [2, 3, 4, 5, 6, 7].map(n => addDays(TODAY, n)));
   assert.ok(!fs.existsSync(path.join(dir, addDays(TODAY, 2) + ".json")), "no backup written for the day that can still wait");
   const p = readDay(dir, TODAY);
   assert.equal(p.source, "fallback");
   assert.equal(validatePuzzle(p).ok, true);
   assert.notEqual(readDay(dir, TODAY).question, readDay(dir, addDays(TODAY, 1)).question, "backups don't repeat back to back");
-  assert.equal(f.calls.length, 3 * MAX_ATTEMPTS, "each day gets exactly the allowed attempts");
+  assert.equal(f.calls.length, 8 * MAX_ATTEMPTS, "each day gets exactly the allowed attempts");
 });
 
 test("no API key at all still leaves a playable site", async () => {
   const dir = tmpDir();
-  const s = await run({ dir, today: TODAY, call: null, models: MODELS, pool: POOL, log: silent });
+  const s = await run({ dir, today: TODAY, call: null, models: [...MODELS], wait: async () => {}, pool: POOL, log: silent });
   assert.equal(s.fallback.length, 2);
   assert.equal(s.created.length, 0);
 });
@@ -107,7 +109,7 @@ test("bad model output is retried and then accepted when good", async () => {
     if (n === 2) return JSON.stringify(good({ items: good().items.slice(0, 3) }));
     return "```json\n" + JSON.stringify(good()) + "\n```";
   });
-  const r = await generateForDate(TODAY, { call: f.call, models: MODELS, log: silent });
+  const r = await generateForDate(TODAY, { call: f.call, models: [...MODELS], wait: async () => {}, log: silent });
   assert.ok(r);
   assert.equal(r.puzzle.items.length, 5);
 });
@@ -118,7 +120,7 @@ test("fact-check: a puzzle the checker disputes is thrown away and remade", asyn
     if (!o.search) { gen++; return JSON.stringify(gen === 1 ? good({ items: good().items.map(i => i.name === "Denali" ? { ...i, value: 6190 } : i) }) : good({ question: "Rank these 5 peaks from highest to lowest" })); }
     return gen === 1 ? JSON.stringify({ all_correct: false, issues: ["Denali is 6,190 m but Kilimanjaro was listed wrong"] }) : okVerify;
   });
-  const r = await generateForDate(TODAY, { call: f.call, models: MODELS, log: silent });
+  const r = await generateForDate(TODAY, { call: f.call, models: [...MODELS], wait: async () => {}, log: silent });
   assert.equal(gen, 2);
   assert.equal(r.verified, true);
   assert.equal(r.puzzle.question, "Rank these 5 peaks from highest to lowest");
@@ -126,27 +128,71 @@ test("fact-check: a puzzle the checker disputes is thrown away and remade", asyn
 
 test("fact-check: if the checker disputes every attempt, nothing is published from the model", async () => {
   const f = fake((m, p, o) => (o.search ? JSON.stringify({ all_correct: false, issues: ["wrong"] }) : JSON.stringify(good())));
-  const r = await generateForDate(TODAY, { call: f.call, models: MODELS, log: silent });
+  const r = await generateForDate(TODAY, { call: f.call, models: [...MODELS], wait: async () => {}, log: silent });
   assert.equal(r, null);
 });
 
-test("fact-check: checker unavailable → the puzzle still goes out, marked unchecked; STRICT_VERIFY refuses it", async () => {
+test("fact-check: a puzzle nobody could check is held back, unless STRICT_VERIFY is switched off", async () => {
   const handler = (m, p, o) => { if (o.search) throw new GeminiError(400, "search tool not available"); return JSON.stringify(good()); };
-  const a = await generateForDate(TODAY, { call: fake(handler).call, models: MODELS, log: silent });
-  assert.ok(a);
+  assert.equal(await generateForDate(TODAY, { call: fake(handler).call, models: [...MODELS], wait: async () => {}, log: silent }), null);
+  const a = await generateForDate(TODAY, { call: fake(handler).call, models: [...MODELS], wait: async () => {}, strictVerify: false, log: silent });
   assert.equal(a.verified, null);
   const dir = tmpDir();
-  await run({ dir, today: TODAY, ahead: 0, call: fake(handler).call, models: MODELS, pool: POOL, log: silent });
-  assert.equal("verified" in readDay(dir, TODAY), false, "an unchecked puzzle is not labelled checked");
-  const b = await generateForDate(TODAY, { call: fake(handler).call, models: MODELS, strictVerify: true, log: silent });
-  assert.equal(b, null);
+  await run({ dir, today: TODAY, ahead: 0, call: fake(handler).call, models: [...MODELS], wait: async () => {}, pool: POOL, log: silent });
+  assert.equal(readDay(dir, TODAY).source, "fallback");
   const garbled = fake((m, p, o) => (o.search ? "I could not tell." : JSON.stringify(good())));
   assert.equal((await verifyFacts(good(), { call: garbled.call, models: MODELS })).verified, null);
 });
 
+test("fact-check: when one model cannot check, the next one does", async () => {
+  const f = fake(m => { if (m === "m1") throw new GeminiError(503, "busy"); return okVerify; });
+  assert.equal((await verifyFacts(good(), { call: f.call, models: MODELS })).verified, true);
+});
+
+test("a busy or slow model hands over straight away, and the rest of the run remembers", async () => {
+  for (const err of [new GeminiError(503, "busy"), new GeminiError(429, "limit"), Object.assign(new Error("The operation was aborted due to timeout"), { name: "TimeoutError" })]) {
+    const dir = tmpDir(), f = fake((m, p, o, n) => { if (m === "m1") throw err; return o.search ? okVerify : JSON.stringify(numbered(n)); });
+    const s = await run({ dir, today: TODAY, ahead: 2, call: f.call, models: [...MODELS], wait: async () => {}, pool: POOL, log: silent });
+    assert.equal(s.created.length, 3);
+    assert.equal(f.calls.filter(c => c.model === "m1").length, 1, "the busy model is asked once, not once per day");
+  }
+});
+
+test("when every model is busy it waits between rounds, and stops at the time limit", async () => {
+  let waits = 0; const f = fake(() => { throw new GeminiError(503, "busy"); });
+  assert.equal(await generateForDate(TODAY, { call: f.call, models: [...MODELS], wait: async () => { waits++; }, log: silent }), null);
+  assert.ok(waits >= 2);
+  const dir = tmpDir(), g = fake(() => JSON.stringify(good()));
+  const s = await run({ dir, today: TODAY, call: g.call, models: [...MODELS], pool: POOL, log: silent, deadline: 0 });
+  assert.equal(g.calls.length, 0);
+  assert.equal(s.fallback.length, 2, "today and tomorrow are still covered");
+});
+
+test("a backup waiting for tomorrow is replaced until tomorrow has begun somewhere; today's never is", async () => {
+  const again = { ...good(), source: "fallback", question: "Rank these 5 backup things from most to least" };
+  for (const [hour, want] of [[6, "ai"], [11, "fallback"]]) {
+    const dir = tmpDir(), T1 = addDays(TODAY, 1);
+    for (const d of [TODAY, T1]) fs.writeFileSync(path.join(dir, d + ".json"), JSON.stringify({ ...again, date: d }));
+    const f = fake((m, p, o, n) => (o.search ? okVerify : JSON.stringify(numbered(n))));
+    await run({ dir, today: TODAY, ahead: 1, hour, call: f.call, models: [...MODELS], pool: POOL, log: silent });
+    assert.equal(readDay(dir, TODAY).source, "fallback");
+    assert.equal(readDay(dir, T1).source, want);
+  }
+  const dir = tmpDir(), T1 = addDays(TODAY, 1);
+  for (const d of [TODAY, T1]) fs.writeFileSync(path.join(dir, d + ".json"), JSON.stringify({ ...again, date: d }));
+  const busy = fake(() => { throw new GeminiError(503, "busy"); });
+  await run({ dir, today: TODAY, ahead: 1, hour: 6, call: busy.call, models: [...MODELS], wait: async () => {}, pool: POOL, log: silent });
+  assert.equal(readDay(dir, T1).question, again.question, "the backup stays if nothing better can be made");
+});
+
+test("a new puzzle too close to an earlier one is refused", async () => {
+  const f = fake((m, p, o) => (o.search ? okVerify : JSON.stringify(good())));
+  assert.equal(await generateForDate(TODAY, { call: f.call, models: [...MODELS], used: [good()], log: silent }), null);
+});
+
 test("a retired model (404) hands over to the next one", async () => {
   const f = fake((m, p, o) => { if (m === "m1") throw new GeminiError(404, "no longer available"); return o.search ? okVerify : JSON.stringify(good()); });
-  const r = await generateForDate(TODAY, { call: f.call, models: MODELS, log: silent });
+  const r = await generateForDate(TODAY, { call: f.call, models: [...MODELS], wait: async () => {}, log: silent });
   assert.equal(r.model, "m2");
   assert.deepEqual(f.calls.filter(c => !c.search).map(c => c.model), ["m1", "m2"]);
 });
@@ -154,7 +200,7 @@ test("a retired model (404) hands over to the next one", async () => {
 test("a hostile model reply cannot put markup or links on the page", async () => {
   const evil = good(); evil.items[0].name = "<img src=x onerror=alert(1)>";
   const f = fake((m, p, o) => (o.search ? okVerify : JSON.stringify(evil)));
-  assert.equal(await generateForDate(TODAY, { call: f.call, models: MODELS, log: silent }), null);
+  assert.equal(await generateForDate(TODAY, { call: f.call, models: [...MODELS], wait: async () => {}, log: silent }), null);
 });
 
 test("model list: the preferred name goes first, no duplicates, junk ignored", () => {

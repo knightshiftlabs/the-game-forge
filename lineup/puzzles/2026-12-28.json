@@ -32,5 +32,6 @@
       "display": "8.52 million km²"
     }
   ],
-  "source": "fallback"
+  "source": "fallback",
+  "repeat": true
 }

@@ -1,7 +1,7 @@
 // Slightly Bigger: screens, clock, saves and sharing. The rules are in core.js, the 3D world in world.js.
-import * as C from "./core.js?v=8";
-import { World } from "./world.js?v=8";
-import { sound, setSound, wake, rest } from "./sound.js?v=8";
+import * as C from "./core.js?v=9";
+import { World } from "./world.js?v=9";
+import { sound, setSound, wake, rest } from "./sound.js?v=9";
 
 const $ = id => document.getElementById(id), clamp = (v, a, b) => (v < a ? a : v > b ? b : v), body = document.body;
 const store = {
