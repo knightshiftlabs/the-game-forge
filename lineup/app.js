@@ -1,14 +1,17 @@
 // The Lineup: loads today's puzzle for the player's own date, runs the game, keeps stats on this device only.
-import { localDate, addDays, dayNumber, store, toast, swap, registerOffline, LINEUP_STATS_KEY } from "/assets/forge.js?v=10";
-import { grade, shareText, summary, resultMessage, liveStreak, recordGame, untilMidnight, cleanPuzzle, correctOrderOf, arrivalOrder, scaleOf } from "./scoring.js?v=10";
-import { Line } from "./line.js?v=10";
-import * as sound from "./sound.js?v=10";
+import { localDate, addDays, dayNumber, store, toast, swap, registerOffline, LINEUP_STATS_KEY } from "/assets/forge.js?v=11";
+import { grade, shareText, summary, resultMessage, liveStreak, recordGame, untilMidnight, cleanPuzzle, correctOrderOf, arrivalOrder, scaleOf } from "./scoring.js?v=11";
+import { FIRST, puzzleFor, categoryFor, closest, daysBefore } from "./daily.js?v=11";
+import { CHECKED } from "./tables.js?v=11";
+import { Line } from "./line.js?v=11";
+import * as sound from "./sound.js?v=11";
 
 const $ = id => document.getElementById(id);
 const el = {
   title: $("title"), daynum: $("daynum"), category: $("category"), stats: $("stats"), help: $("help"), q: $("q"), hint: $("hint"),
   board: $("board"), skeleton: $("skeleton"), top: $("top-label"), bottom: $("bottom-label"), error: $("error"), errorText: $("error-text"),
   retry: $("retry"), lock: $("lock"), ask: $("ask"), askTitle: $("ask-title"), askText: $("ask-text"), verdict: $("verdict"), result: $("result"), scoreText: $("score-text"), scoreMsg: $("score-msg"), share: $("share"), next: $("next"),
+  about: $("about"), closeText: $("close-text"), source: $("source"),
   practiceBtn: $("practice-btn"), play: $("play"), practice: $("practice"), archive: $("archive"), back: $("back"),
   sound: $("sound-btn"), helpBtn: $("help-btn"), announcer: $("announcer"),
 };
@@ -43,18 +46,16 @@ async function getJson(url) {
   return res.json();
 }
 
+// A day's puzzle, worked out from the date. Days before FIRST are files. Keeps the extras that the result shows.
+function made(date) { const p = puzzleFor(date); return { ...cleanPuzzle(p), table: p.table, src: p.src }; }
+async function loadDay(date) {
+  if (date >= FIRST) return made(date);
+  try { return cleanPuzzle(await getJson(`/lineup/puzzles/${date}.json`)); } catch { return null; }
+}
 async function loadDaily() {
-  const early = window.__lineup && window.__lineup.date === today ? await window.__lineup.puzzle : null;
-  let p = cleanPuzzle(early);
-  if (!p) { try { p = cleanPuzzle(await getJson(`/lineup/puzzles/${today}.json`)); } catch {} }
-  if (p) { p.meta = { dayNum: dayNumber(today) }; return p; }
-  // Today's file is missing. Use a backup puzzle so the player is never stuck.
-  try {
-    const list = await getJson("/lineup/data/fallback.json");
-    const pool = (Array.isArray(list) ? list : list.puzzles || []).map(cleanPuzzle).filter(Boolean);
-    if (pool.length) { state.usedFallback = true; return pool[Math.abs(dayNumber(today)) % pool.length]; }
-  } catch {}
-  return null;
+  const p = await loadDay(today);
+  if (p) return p;
+  try { state.usedFallback = true; return made(today); } catch { return null; }
 }
 
 function setMeta(dayNum, category) {
@@ -69,11 +70,14 @@ function showPuzzle(p, { dayNum, over = null }) {
   el.q.textContent = p.question;
   const crit = p.criteria ? p.criteria.replace(/[.\s]+$/, "") + ". " : "";
   const scale = scaleOf(p), years = scale.kind === "time";
-  el.hint.textContent = crit + (years ? "Newest at the top." : "Highest at the top.");
-  el.top.textContent = years ? "Newest" : "Highest";
-  el.bottom.textContent = years ? "Oldest" : "Lowest";
+  // "from fastest to slowest" in the question names the two ends of the board
+  const ends = /\bfrom ([a-z]+) to ([a-z]+)\b/.exec(p.question), cap = w => w[0].toUpperCase() + w.slice(1);
+  const [top, bottom] = ends ? [cap(ends[1]), cap(ends[2])] : years ? ["Newest", "Oldest"] : ["Highest", "Lowest"];
+  el.hint.textContent = `${crit}${top} at the top.`;
+  el.top.textContent = top; el.bottom.textContent = bottom;
   el.skeleton.hidden = true; el.error.hidden = true; el.board.hidden = false;
   el.ask.hidden = true; el.verdict.hidden = true; el.result.hidden = true;
+  paintAbout(p);
   state.played = false; state.marks = null;
   let spots = [], swaps = 1;
   if (over) { spots = over; swaps = 0; }
@@ -85,6 +89,16 @@ function showPuzzle(p, { dayNum, over = null }) {
   }
   board.load(arrivalOrder(p.items, dayNum), { spots, swaps, scale, cast: dayNum });
   if (!over && spots.filter(Boolean).length === 5) ask(swaps);
+}
+
+// Under the result: the two that were hardest to tell apart, and where the numbers come from.
+function paintAbout(p) {
+  const pair = p.table ? closest(p) : null;
+  el.about.hidden = !pair;
+  if (!pair) return;
+  el.closeText.textContent = `Closest call: ${pair[0][0]} (${pair[0][2]}) and ${pair[1][0]} (${pair[1][2]}).`;
+  el.source.href = p.src;
+  el.source.title = `Checked ${CHECKED}`;
 }
 
 function showError() {
@@ -194,6 +208,7 @@ async function openArchive() {
   const li = document.createElement("li"); li.className = "empty"; li.textContent = "Loading"; el.archive.appendChild(li);
   let dates = [], info = {};
   try { const m = await getJson("/lineup/puzzles/index.json"); dates = (m.dates || []).filter(d => d < today).sort().reverse(); info = m.info || {}; } catch {}
+  dates = [...daysBefore(today), ...dates.filter(d => d < FIRST)];
   el.archive.replaceChildren();
   if (!dates.length) { const e = document.createElement("li"); e.className = "empty"; e.textContent = "No past lineups yet. Check back tomorrow."; el.archive.appendChild(e); return; }
   for (const d of dates) {
@@ -202,7 +217,7 @@ async function openArchive() {
     const n = document.createElement("span"), c = document.createElement("span"), dt = document.createElement("span");
     n.className = "n"; c.className = "c"; dt.className = "d";
     n.textContent = "#" + ((info[d] && info[d].n) || dayNumber(d));
-    c.textContent = (info[d] && info[d].c) || "Lineup";
+    c.textContent = d >= FIRST ? categoryFor(d) : (info[d] && info[d].c) || "Lineup";
     dt.textContent = new Date(d + "T12:00:00").toLocaleDateString(undefined, { month: "short", day: "numeric" });
     b.append(n, c, dt);
     b.addEventListener("click", () => playPast(d, (info[d] && info[d].n) || dayNumber(d)));
@@ -211,8 +226,7 @@ async function openArchive() {
 }
 
 async function playPast(date, n) {
-  let p = null;
-  try { p = cleanPuzzle(await getJson(`/lineup/puzzles/${date}.json`)); } catch {}
+  const p = await loadDay(date);
   if (!p) { toast("That lineup didn't load."); return; }
   swap(() => {
     state.mode = "practice";

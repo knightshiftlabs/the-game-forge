@@ -102,6 +102,6 @@ test("sizes are pictured as bars, years as a timeline, and below-zero values not
 
 test("every stored question reads biggest first, the way the board is built", () => {
   const dir = new URL("../lineup/puzzles/", import.meta.url);
-  const all = [...JSON.parse(fs.readFileSync(new URL("../lineup/data/fallback.json", import.meta.url), "utf8")), ...fs.readdirSync(dir).filter(f => /^\d{4}/.test(f)).map(f => JSON.parse(fs.readFileSync(new URL(f, dir), "utf8")))];
+  const all = [...fs.readdirSync(dir).filter(f => /^\d{4}/.test(f)).map(f => JSON.parse(fs.readFileSync(new URL(f, dir), "utf8")))];
   for (const p of all) { assert.equal(p.order, "desc", p.question); assert.doesNotMatch(p.question, /from (oldest|closest|smallest|lowest|least|shortest|slowest)/i); }
 });

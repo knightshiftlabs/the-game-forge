@@ -11,28 +11,21 @@ const server = http.createServer((req, res) => {
   res.writeHead(200, { "Content-Type": MIME[path.extname(f)] || "application/octet-stream" }); fs.createReadStream(f).pipe(res);
 });
 
-const names = ["Alpha", "Bravo", "Charlie", "Delta", "Echo"];
-const fixture = { date: "x", category: "Test", question: "Rank these five.", criteria: "By size", order: "desc", source: "ai",
-  items: names.map((n, i) => ({ name: n, value: 500 - i * 100, display: `${500 - i * 100} units` })) };
-const pad = n => String(n).padStart(2, "0");
-const ymd = d => `${d.getFullYear()}-${pad(d.getMonth() + 1)}-${pad(d.getDate())}`;
-const today = ymd(new Date());
-const dayBefore = n => { const d = new Date(); d.setDate(d.getDate() - n); return ymd(d); };
+// The pages run on a pretend date, so these tests give the same result whatever day they are run.
+const today = "2027-01-20", LAST_FILE_DAY = "2026-12-28";
+const dayBefore = n => new Date(Date.parse(today + "T00:00:00Z") - n * 864e5).toISOString().slice(0, 10);
+const pretend = date => { const off = Date.parse(date + "T12:00:00") - Date.now(); return `{ const D = Date, off = ${off}; window.Date = class extends D { constructor(...a) { if (a.length) super(...a); else super(D.now() + off); } static now() { return D.now() + off; } }; }`; };
+let names = []; // today's five, biggest first
 
 let passed = 0;
 async function test(name, fn, browser, port, opts = {}) {
   const ctx = await browser.newContext({ viewport: { width: 390, height: 844 }, permissions: ["clipboard-read", "clipboard-write"], serviceWorkers: "block", ...opts.context });
+  await ctx.addInitScript({ content: pretend(opts.date || today) });
   const page = await ctx.newPage();
   const errors = [], requests = [];
   page.on("pageerror", e => errors.push("pageerror: " + e.message));
   page.on("console", m => { if (m.type() === "error" && !opts.allowConsole) errors.push("console: " + m.text()); });
   page.on("request", r => requests.push(r.url()));
-  if (!opts.noRoute) {
-    await page.route("**/lineup/puzzles/*.json", r => {
-      if (r.request().url().endsWith("index.json")) return r.fulfill({ json: { dates: [dayBefore(2), dayBefore(1), today], info: { [dayBefore(1)]: { n: 175, c: "Space" }, [dayBefore(2)]: { n: 174, c: "Food" } } } });
-      return r.fulfill({ json: fixture });
-    });
-  }
   try { await fn(page, `http://localhost:${port}`, { errors, requests }); passed++; console.log("ok   " + name); }
   catch (e) { console.log("FAIL " + name + "\n     " + e.message); process.exitCode = 1; }
   await ctx.close();
@@ -45,6 +38,9 @@ const fill = async (page, spots = [0, 1, 2, 3, 4]) => { for (const s of spots) a
 const finish = async (page, spots) => { await fill(page, spots); await page.waitForTimeout(300); await page.click("#lock"); await page.waitForSelector("#verdict:not([hidden])", { timeout: 9000 }); };
 
 (async () => {
+  // the game imports with site paths and ?v= numbers; point those at the files
+  require("node:module").register("data:text/javascript," + encodeURIComponent(`export async function resolve(s, c, n) { const p = s.split("?")[0]; return n(p.startsWith("/assets/") ? ${JSON.stringify(require("node:url").pathToFileURL(ROOT + "/").href)} + p.slice(1) : p, c); }`));
+  names = (await import(require("node:url").pathToFileURL(ROOT + "/lineup/daily.js").href)).puzzleFor(today).items.map(i => i.name);
   await new Promise(r => server.listen(0, r));
   const port = server.address().port;
   const browser = await chromium.launch();
@@ -158,26 +154,27 @@ const finish = async (page, spots) => { await fill(page, spots); await page.wait
     await finish(page); assert.equal(await page.textContent("#st-streak"), "5"); assert.equal(await page.textContent("#st-played"), "10");
   }, browser, port);
 
-  await test("a missing puzzle falls back to a backup instead of leaving the player stuck", async (page, base) => {
+  await test("a day from before the change still loads its file, and gets a made-up-from-tables puzzle if the file is missing", async (page, base) => {
+    await page.goto(base + "/lineup/"); await page.waitForSelector(".row"); assert.equal(await page.textContent("#category"), "Space & Planets");
     await page.route("**/lineup/puzzles/*.json", r => r.fulfill({ status: 404, body: "no" }));
-    await page.goto(base + "/lineup/"); await page.waitForSelector(".row");
-    assert.match(await page.textContent("#category"), /backup/); await fill(page);
-  }, browser, port, { noRoute: true, allowConsole: true });
+    await page.reload(); await page.waitForSelector(".row"); assert.match(await page.textContent("#category"), /backup/); await fill(page);
+  }, browser, port, { date: LAST_FILE_DAY, allowConsole: true });
 
-  await test("if nothing loads, an error with a retry button is shown", async (page, base) => {
-    await page.route("**/lineup/puzzles/*.json", r => r.fulfill({ status: 404, body: "no" }));
-    await page.route("**/lineup/data/fallback.json", r => r.fulfill({ status: 500, body: "no" }));
-    await page.goto(base + "/lineup/"); await page.waitForSelector("#error:not([hidden])");
-    assert.equal(await page.isVisible("#retry"), true);
-    assert.equal(await page.isVisible("#lock"), false);
-  }, browser, port, { noRoute: true, allowConsole: true });
+  await test("from then on the puzzle needs no file, and the result names the closest call and its source", async (page, base, { requests }) => {
+    await page.goto(base + "/lineup/"); await arrive(page); assert.equal(await page.isVisible("#about"), false);
+    await finish(page); assert.match(await page.textContent("#close-text"), /^Closest call: .+ \(.+\) and .+ \(.+\)\.$/);
+    assert.match(await page.getAttribute("#source", "href"), /^https:\/\/en\.wikipedia\.org\//);
+    assert.ok(!requests.some(u => u.includes("/puzzles/")), "no puzzle file should be asked for");
+  }, browser, port);
 
   await test("past lineups list only earlier days; playing one does not touch stats", async (page, base) => {
     await page.goto(base + "/lineup/"); await finish(page);
     const before = await page.evaluate(() => localStorage.getItem("tl_stats"));
     await page.click("#practice-btn"); await page.waitForSelector("#archive button");
-    assert.equal((await page.$$("#archive button")).length, 2);
-    await page.click("#archive button"); await page.waitForSelector("#play:not([hidden]) .row.waiting"); await page.waitForTimeout(600); await finish(page, [4, 3, 2, 1, 0]);
+    assert.equal((await page.$$("#archive button")).length, 22 + 35); // 22 made from tables, 35 files
+    assert.match(await page.textContent("#archive button"), /#230/);
+    await page.locator("#archive button").last().click(); await page.waitForSelector("#play:not([hidden]) .row.waiting"); await page.goto(base + "/lineup/"); await page.waitForSelector("#result:not([hidden])"); await page.click("#practice-btn"); await page.waitForSelector("#archive button");
+    await page.locator("#archive button").first().click(); await page.waitForSelector("#play:not([hidden]) .row.waiting"); await page.waitForTimeout(600); await finish(page, [4, 3, 2, 1, 0]);
     assert.equal(await page.isHidden("#share"), true);
     assert.equal(await page.evaluate(() => localStorage.getItem("tl_stats")), before);
   }, browser, port);
@@ -196,7 +193,7 @@ const finish = async (page, spots) => { await fill(page, spots); await page.wait
     await page.reload(); await page.waitForSelector(".row", { timeout: 8000 });
     await fill(page);
     await page.context().setOffline(false);
-  }, browser, port, { noRoute: true, allowConsole: true, context: { serviceWorkers: "allow" } });
+  }, browser, port, { allowConsole: true, context: { serviceWorkers: "allow" } });
 
   await test("privacy, terms and status pages load without errors and with the footer", async (page, base) => {
     for (const p of ["/privacy.html", "/terms.html", "/status.html"]) {
@@ -240,7 +237,7 @@ const finish = async (page, spots) => { await fill(page, spots); await page.wait
     await page.context().setOffline(true); await page.reload();
     await page.waitForFunction(() => /Chai #/.test(document.getElementById("tbest").textContent), null, { timeout: 8000 });
     await page.context().setOffline(false);
-  }, browser, port, { noRoute: true, allowConsole: true, context: { serviceWorkers: "allow" } });
+  }, browser, port, { allowConsole: true, context: { serviceWorkers: "allow" } });
 
   // ── Slightly Bigger ── (?test gives these tests a handle on the clock)
   const say = async (page, word) => { await page.fill("#w", word); await page.keyboard.press("Enter"); await page.waitForTimeout(60); return page.textContent("#say"); };
@@ -288,7 +285,7 @@ const finish = async (page, spots) => { await fill(page, spots); await page.wait
     await page.goto(base + "/slightly-bigger/?test"); await page.evaluate(() => navigator.serviceWorker.register("/sw.js").then(() => navigator.serviceWorker.ready)); await page.waitForTimeout(2500);
     await page.context().setOffline(true); await page.reload(); await page.click("#b-daily"); await say(page, "dog"); assert.equal(await page.textContent("#count"), "1");
     await page.context().setOffline(false);
-  }, browser, port, { noRoute: true, allowConsole: true, context: { serviceWorkers: "allow", ...still } });
+  }, browser, port, { allowConsole: true, context: { serviceWorkers: "allow", ...still } });
 
   // ── Clean Deck Daily ──
   await test("Clean Deck Daily: deals, is played from the keyboard, saves, shows on the hub, and nothing is blocked by the security policy", async (page, base, { errors, requests }) => {
@@ -304,7 +301,7 @@ const finish = async (page, spots) => { await fill(page, spots); await page.wait
   await test("Clean Deck Daily: the tour, and every file it needs opens offline after one visit", async (page, base) => {
     await page.goto(base + "/clean-deck/"); await page.waitForSelector("html.on #deal"); await page.evaluate(() => navigator.serviceWorker.ready); await page.waitForTimeout(2500); await page.context().setOffline(true); await page.reload(); await page.waitForSelector("html.on #deal");
     await page.click("#tour"); assert.equal(await page.textContent("#sname"), "Klondike"); await page.keyboard.press("ArrowRight"); assert.equal(await page.textContent("#sname"), "Pyramid"); await page.context().setOffline(false);
-  }, browser, port, { noRoute: true, allowConsole: true, context: { serviceWorkers: "allow", ...still } });
+  }, browser, port, { allowConsole: true, context: { serviceWorkers: "allow", ...still } });
 
   await browser.close(); server.close();
   console.log(`\n${passed} passed`);

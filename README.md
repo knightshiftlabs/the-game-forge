@@ -10,10 +10,11 @@ There is no server and no account. The site is plain files on GitHub Pages.
 
 ### The Lineup
 
-- A scheduled GitHub Action (`.github/workflows/daily-puzzle.yml`) runs `scripts/generate-lineup.mjs` every few hours. It makes sure puzzle files exist for the next seven days, asks Google's Gemini model for a puzzle, has a second Gemini pass with Google Search check the facts, and commits the result to `lineup/puzzles/`.
-- Each player's browser asks for the puzzle for **its own local date**, so the new puzzle appears at the player's own midnight. Puzzles are written up to seven days ahead, so every time zone is covered and nobody ever waits for one to be generated.
-- If a puzzle cannot be generated, a backup from `lineup/data/fallback.json` is committed instead, so a day is never empty. There are 60, and the one used longest ago always comes next. Sources for 50 of them are in `lineup/data/sources.md`.
-- When a Gemini model is busy the next one is tried, and a puzzle whose facts could not be checked is not used.
+- `lineup/daily.js` turns the date into a puzzle: 40 fact tables take turns, and five things are picked from the day's table. Nothing has to be generated, and there is no key or scheduled job.
+- The five are far apart on Mondays and close together on Sundays. A table avoids the things it showed the last two times.
+- `lineup/tables.js` holds the facts, each table with the page it came from. They were gathered by Claude on 27 December 2026. Most never change; recheck consoles sold, buildings and moons once a year.
+- Fixing a wrong number is fine. Adding or removing things in a table, or changing an era that has begun, rewrites days people have already played. To add tables, add a new era with a future start in `daily.js`. `tests/lineup-daily.test.mjs` fails if a day moves.
+- Days before 29 December 2026 are files in `lineup/puzzles/`.
 - Stats and streaks live in the browser's local storage. Nothing about players is sent anywhere.
 
 ### Cutting Chai
@@ -42,23 +43,16 @@ There is no server and no account. The site is plain files on GitHub Pages.
 | --- | --- |
 | `index.html`, `assets/` | The hub and the shared design system (`forge.css`, `forge.js`) |
 | `assets/friends.js` | The cast both games share, and how to draw them |
-| `lineup/` | The Lineup: page, styles, the queue (`line.js`), scoring, sound |
+| `lineup/` | The Lineup: page, styles, the queue (`line.js`), scoring, sound, facts (`tables.js`), day (`daily.js`) |
 | `cutting-chai/` | Cutting Chai: page, styles, game, and the day generator |
 | `slightly-bigger/` | Slightly Bigger: page, styles, game (`app.js`), 3D world (`world.js`), rules (`core.js`), word list (`things.js`), day (`daily.js`), pictures (`art/`) |
 | `clean-deck/` | Clean Deck Daily: the finished build |
-| `lineup/puzzles/` | One JSON file per day, plus `index.json` (the archive list) |
-| `scripts/` | The daily puzzle generator and its shared rules |
+| `lineup/puzzles/` | The Lineup's days before 29 December 2026, plus `index.json` (their list) |
+| `scripts/` | The version stamp |
 | `tests/` | Automated tests |
 | `privacy.html`, `terms.html`, `status.html` | Privacy, terms, and a page that checks today's games are in place |
 | `sw.js` | Service worker (lets the site open offline) |
 | `fonts/` | Inter, hosted here (SIL Open Font License). Apple devices use their own system font instead |
-
-## Setup (once)
-
-1. Add a repository secret named `GEMINI_API_KEY` (Settings, Secrets and variables, Actions).
-2. Optional: a repository variable `GEMINI_MODEL` to pick the first model to try. Without it a built-in list is tried in order.
-3. Run the **Daily puzzle** workflow once by hand (Actions tab, Run workflow). After that it runs on its own.
-4. Optional: set the variable `STRICT_VERIFY` to `1` to reject any puzzle the fact-check could not confirm, instead of publishing it unverified.
 
 ## Changing a style or a script
 
@@ -86,4 +80,4 @@ node tests/e2e.cjs
 
 ## Honest limits
 
-AI writes and checks the puzzles, which lowers wrong facts but cannot remove them. The repository is public, so tomorrow's puzzle can be read in it up to a week early. GitHub may pause scheduled workflows after a long stretch with no repository activity.
+The Lineup's facts were collected by an AI from public pages and not checked one by one by a person, so a few may be wrong. The repository is public, so future days of every game can be worked out from it.
