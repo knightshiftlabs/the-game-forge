@@ -2,16 +2,16 @@
 // Pages, scripts and puzzles: network first (asking the server whether the saved copy is current), so an update or a new
 // puzzle reaches players straight away. The saved copy is only a fallback when the player is offline.
 // Fonts and Slightly Bigger's pictures: saved copy first (they never change; a release clears them). Anything on another website is not touched here at all.
-const CACHE = 'forge-v11';
+const CACHE = 'forge-v12';
 const SHELL = [
   '/', '/lineup/', '/privacy.html', '/terms.html', '/status.html',
-  '/assets/forge.css?v=11', '/assets/forge.js?v=11', '/assets/friends.js?v=11', '/assets/hub.css?v=11', '/assets/hub.js?v=11', '/assets/legal.css?v=11', '/assets/status.js?v=11', '/assets/mark.svg',
-  '/lineup/lineup.css?v=11', '/lineup/app.js?v=11', '/lineup/daily.js?v=11', '/lineup/tables.js?v=11', '/lineup/line.js?v=11', '/lineup/scoring.js?v=11', '/lineup/sound.js?v=11',
+  '/assets/forge.css?v=12', '/assets/forge.js?v=12', '/assets/friends.js?v=12', '/assets/hub.css?v=12', '/assets/hub.js?v=12', '/assets/legal.css?v=12', '/assets/status.js?v=12', '/assets/mark.svg',
+  '/lineup/lineup.css?v=12', '/lineup/app.js?v=12', '/lineup/daily.js?v=12', '/lineup/tables.js?v=12', '/lineup/line.js?v=12', '/lineup/scoring.js?v=12', '/lineup/sound.js?v=12',
   '/lineup/mark.svg',
-  '/cutting-chai/', '/cutting-chai/chai.css?v=11', '/cutting-chai/game.js?v=11', '/cutting-chai/daily.js?v=11', '/cutting-chai/mark-icon.svg',
-  '/slightly-bigger/', '/slightly-bigger/bigger.css?v=11', '/slightly-bigger/app.js?v=11', '/slightly-bigger/core.js?v=11', '/slightly-bigger/daily.js?v=11', '/slightly-bigger/things.js?v=11', '/slightly-bigger/world.js?v=11', '/slightly-bigger/sound.js?v=11', '/slightly-bigger/lib/three.js?v=11', '/slightly-bigger/mark-icon.svg', '/slightly-bigger/art/land.webp',
-  '/clean-deck/', '/clean-deck/daily.css?v=11', '/clean-deck/font.css?v=11', '/clean-deck/engine.js?v=11', '/clean-deck/daily.js?v=11', '/clean-deck/lib/three.min.js?v=11', '/clean-deck/audio/fx.mp3', '/clean-deck/mark-icon.svg',
-  '/fonts/fonts.css?v=11', '/fonts/inter-latin-400-normal.woff2', '/fonts/inter-latin-500-normal.woff2', '/fonts/inter-latin-600-normal.woff2',
+  '/cutting-chai/', '/cutting-chai/chai.css?v=12', '/cutting-chai/game.js?v=12', '/cutting-chai/daily.js?v=12', '/cutting-chai/mark-icon.svg',
+  '/slightly-bigger/', '/slightly-bigger/bigger.css?v=12', '/slightly-bigger/app.js?v=12', '/slightly-bigger/core.js?v=12', '/slightly-bigger/daily.js?v=12', '/slightly-bigger/things.js?v=12', '/slightly-bigger/world.js?v=12', '/slightly-bigger/sound.js?v=12', '/slightly-bigger/lib/three.js?v=12', '/slightly-bigger/mark-icon.svg', '/slightly-bigger/art/land.webp',
+  '/clean-deck/', '/clean-deck/daily.css?v=12', '/clean-deck/font.css?v=12', '/clean-deck/engine.js?v=12', '/clean-deck/daily.js?v=12', '/clean-deck/lib/three.min.js?v=12', '/clean-deck/audio/fx.mp3', '/clean-deck/mark-icon.svg',
+  '/fonts/fonts.css?v=12', '/fonts/inter-latin-400-normal.woff2', '/fonts/inter-latin-500-normal.woff2', '/fonts/inter-latin-600-normal.woff2',
   '/fonts/inter-latin-700-normal.woff2', '/assets/art-lineup.jpg', '/assets/art-chai.jpg', '/assets/art-bigger.jpg', '/assets/art-cleandeck.jpg', '/lineup/mark-icon.svg',
 ];
 

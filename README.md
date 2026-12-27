@@ -2,7 +2,7 @@
 
 Small daily games. **The Lineup**: five friends arrive one at a time, and you rank them without knowing who's next. **Cutting Chai**: two friends, two odd glasses, pour them the same chai. **Slightly Bigger**: how many things fit between a grain of rice and the Moon? **Clean Deck Daily**: one solitaire deal a day on a 3D table. All are new every day. Play them at [thegameforge.win](https://thegameforge.win).
 
-Published by KnightShift Labs. The code was written mostly by Claude (an AI assistant made by Anthropic) and is reviewed and released by KnightShift Labs. Licensed under the GNU AGPL-3.0-or-later (see `LICENSE`); the names, logos, The Lineup's puzzles and the `clean-deck/` folder are not covered by it.
+Published by [KnightShift Labs](https://byknightshift.com). The code was written mostly by Claude (an AI assistant made by Anthropic) and is reviewed and released by KnightShift Labs. Licensed under the GNU AGPL-3.0-or-later (see `LICENSE`); the names, logos, The Lineup's puzzles and the `clean-deck/` folder are not covered by it.
 
 ## How it works
 

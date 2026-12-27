@@ -1,7 +1,7 @@
 // Slightly Bigger: screens, clock, saves and sharing. The rules are in core.js, the 3D world in world.js.
-import * as C from "./core.js?v=11";
-import { World } from "./world.js?v=11";
-import { sound, setSound, wake, rest } from "./sound.js?v=11";
+import * as C from "./core.js?v=12";
+import { World } from "./world.js?v=12";
+import { sound, setSound, wake, rest } from "./sound.js?v=12";
 
 const $ = id => document.getElementById(id), clamp = (v, a, b) => (v < a ? a : v > b ? b : v), body = document.body;
 const store = {
@@ -250,7 +250,7 @@ let sure = false;
 $("b-set").onclick = () => open("Settings", () => {
   const units = el("div", "line", el("span", "", "Sizes in"), seg("Sizes in", [[false, "Metres"], [true, "Feet"]], !!set.ft, v => { set.ft = v; store.set("sb_set", set); })), how = el("ol", "how", ...["You get something small to start from.", "Type something bigger, then something bigger than that.", "Fit in as many things as you can before the finish. Small steps leave more room."].map(t => el("li", "", t)));
   const wipe = el("button", "line warn", el("span", "", "Erase my progress")); sure = false; wipe.onclick = () => { if (!sure) { sure = true; wipe.firstChild.textContent = "Tap again to erase everything"; setTimeout(() => { sure = false; if (wipe.isConnected) wipe.firstChild.textContent = "Erase my progress"; }, 4000); return; } for (const k of ["sb_days", "sb_found", "sb_best", "sb_run"]) store.del(k); days = {}; found = new Set(); best = {}; paintHome(); shut(); toast("Everything is erased"); };
-  const links = el("div", "links", link("All games", "/"), link("Privacy", "/privacy.html"), link("Terms", "/terms.html"), link("Licences", "/slightly-bigger/licences.txt"), link("Contact", "mailto:hello@thegameforge.win"), link("Source", "https://github.com/knightshiftlabs/the-lineup-game"));
+  const links = el("div", "links", link("All games", "/"), link("Privacy", "/privacy.html"), link("Terms", "/terms.html"), link("Licences", "/slightly-bigger/licences.txt"), link("Contact", "mailto:hello@thegameforge.win"), link("Source", "https://github.com/knightshiftlabs/the-lineup-game"), link("KnightShift Labs", "https://byknightshift.com"));
   return [el("div", "list", toggle("Sound", "", "snd", () => { setSound(set.snd); if (set.snd) { wake(); setTimeout(() => sound.tap(), 60); } }), navigator.vibrate && coarse ? toggle("Vibration", "", "hap", () => buzz(20)) : null, units),
     h3("How to play"), how, P("The clock starts when you start typing and runs for 60 seconds. The daily game is the same for everyone that day, and you get one try."),
     h3("About the sizes"), P("A size is the longest side: height for a tree, length for a whale. Everyday things use a typical size, so if yours is only just too small it counts as a big one. Landmarks, planets, countries and sports balls have one size. Countries are measured across their mainland on a map, and flags stand in for them."), P("Think one is wrong, or is a word missing? Write to hello@thegameforge.win."),
