@@ -1,8 +1,8 @@
 # The Game Forge
 
-Small daily games. **The Lineup**: five friends arrive one at a time, and you rank them without knowing who's next. **Cutting Chai**: two friends, two odd glasses, pour them the same chai. **Slightly Bigger**: how many things fit between a grain of rice and the Moon? All are new every day. Play them at [thegameforge.win](https://thegameforge.win).
+Small daily games. **The Lineup**: five friends arrive one at a time, and you rank them without knowing who's next. **Cutting Chai**: two friends, two odd glasses, pour them the same chai. **Slightly Bigger**: how many things fit between a grain of rice and the Moon? **Clean Deck Daily**: one solitaire deal a day on a 3D table. All are new every day. Play them at [thegameforge.win](https://thegameforge.win).
 
-Published by KnightShift Labs. The code was written mostly by Claude (an AI assistant made by Anthropic) and is reviewed and released by KnightShift Labs. Licensed under the GNU AGPL-3.0-or-later (see `LICENSE`); the names, logos and The Lineup's puzzles are not covered by it.
+Published by KnightShift Labs. The code was written mostly by Claude (an AI assistant made by Anthropic) and is reviewed and released by KnightShift Labs. Licensed under the GNU AGPL-3.0-or-later (see `LICENSE`); the names, logos, The Lineup's puzzles and the `clean-deck/` folder are not covered by it.
 
 ## How it works
 
@@ -31,6 +31,11 @@ There is no server and no account. The site is plain files on GitHub Pages.
 - Results live in local storage under keys that start with `sb_`.
 - The stall's Holi and Diwali looks are dated per year in `FEST` in `game.js`, and are set for 2027 only.
 
+### Clean Deck Daily
+
+- `clean-deck/` is a finished build, all rights reserved (see `clean-deck/LICENCE.txt`). Don't edit it here: its source is kept in a private repository, and the next build would undo the change.
+- Results live in local storage under `cleandeckdaily.v1`. The hub reads that key to show today's result.
+
 ## What is in this repository
 
 | Path | What it is |
@@ -40,6 +45,7 @@ There is no server and no account. The site is plain files on GitHub Pages.
 | `lineup/` | The Lineup: page, styles, the queue (`line.js`), scoring, sound |
 | `cutting-chai/` | Cutting Chai: page, styles, game, and the day generator |
 | `slightly-bigger/` | Slightly Bigger: page, styles, game (`app.js`), 3D world (`world.js`), rules (`core.js`), word list (`things.js`), day (`daily.js`), pictures (`art/`) |
+| `clean-deck/` | Clean Deck Daily: the finished build |
 | `lineup/puzzles/` | One JSON file per day, plus `index.json` (the archive list) |
 | `scripts/` | The daily puzzle generator and its shared rules |
 | `tests/` | Automated tests |

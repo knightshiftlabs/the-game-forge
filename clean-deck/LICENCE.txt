@@ -1,0 +1,4 @@
+Clean Deck Daily, copyright 2026 KnightShift Labs. All rights reserved.
+
+The files in this folder are not covered by the licence of the rest of this repository. They are the finished build of a game whose source is kept elsewhere.
+Work by other people that is included here, and its licences, is listed in licences.txt.

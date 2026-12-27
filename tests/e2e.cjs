@@ -290,6 +290,22 @@ const finish = async (page, spots) => { await fill(page, spots); await page.wait
     await page.context().setOffline(false);
   }, browser, port, { noRoute: true, allowConsole: true, context: { serviceWorkers: "allow", ...still } });
 
+  // ── Clean Deck Daily ──
+  await test("Clean Deck Daily: deals, is played from the keyboard, saves, shows on the hub, and nothing is blocked by the security policy", async (page, base, { errors, requests }) => {
+    await page.goto(base + "/"); assert.match(await page.textContent("#deck-state"), /deal is ready/); await page.click("#g-deck"); await page.waitForSelector("html.on #deal");
+    assert.ok(await page.isHidden("#other")); await page.click("#deal"); await page.waitForTimeout(1200); await page.keyboard.press("Tab"); await page.waitForSelector("#aid button");
+    await page.evaluate(() => (document.querySelector('#aid [data-k=deck]') || document.querySelector("#aid button")).click()); for (let i = 0; i < 20 && !/[1-9]\d* move/.test(await page.textContent("#ginfo")); i++) { await page.evaluate(i => { const b = document.querySelectorAll("#aid button")[i]; b && b.click(); const s = document.querySelector("#sheet[open] .btn"); s && s.click(); }, i); await page.waitForTimeout(80); }
+    assert.match(await page.textContent("#ginfo"), /[1-9]\d* move/); await page.click("#blook"); await page.click("#sb .themes button:nth-child(2)"); await page.waitForTimeout(700);
+    await page.click("#bback"); assert.equal(await page.textContent("#deal"), "Carry on"); await page.click(".forge"); await page.waitForFunction(() => /waiting where you left it/.test(document.getElementById("deck-state")?.textContent));
+    await page.evaluate(() => { const d = new Date(), n = Math.round(Date.UTC(d.getFullYear(), d.getMonth(), d.getDate()) / 864e5); localStorage["cleandeckdaily.v1"] = JSON.stringify({ days: { [n]: { s: 3, t: 90, m: 100, log: [] } } }); }); await page.reload(); assert.match(await page.textContent("#deck-state"), /Won today with 3 stars/);
+    assert.ok(requests.every(u => u.startsWith(base) || u.startsWith("data:") || u.startsWith("blob:"))); assert.deepEqual(errors, []);
+  }, browser, port, { context: still });
+
+  await test("Clean Deck Daily: the tour, and every file it needs opens offline after one visit", async (page, base) => {
+    await page.goto(base + "/clean-deck/"); await page.waitForSelector("html.on #deal"); await page.evaluate(() => navigator.serviceWorker.ready); await page.waitForTimeout(2500); await page.context().setOffline(true); await page.reload(); await page.waitForSelector("html.on #deal");
+    await page.click("#tour"); assert.equal(await page.textContent("#sname"), "Klondike"); await page.keyboard.press("ArrowRight"); assert.equal(await page.textContent("#sname"), "Pyramid"); await page.context().setOffline(false);
+  }, browser, port, { noRoute: true, allowConsole: true, context: { serviceWorkers: "allow", ...still } });
+
   await browser.close(); server.close();
   console.log(`\n${passed} passed`);
 })();

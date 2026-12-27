@@ -22,9 +22,9 @@
 <meta name="twitter:card" content="summary_large_image">
 <link rel="icon" type="image/svg+xml" href="/assets/mark-icon.svg">
 <link rel="manifest" href="/manifest.json">
-<link rel="stylesheet" href="/fonts/fonts.css?v=9">
-<link rel="stylesheet" href="/assets/forge.css?v=9">
-<link rel="stylesheet" href="/assets/hub.css?v=9">
+<link rel="stylesheet" href="/fonts/fonts.css?v=10">
+<link rel="stylesheet" href="/assets/forge.css?v=10">
+<link rel="stylesheet" href="/assets/hub.css?v=10">
 </head>
 <body>
 <div class="shell">
@@ -58,10 +58,20 @@
       </li>
       <li>
         <a class="tile" href="/slightly-bigger/" id="g-bigger">
-          <picture><source media="(min-width: 720px)" srcset="/assets/art-bigger-wide.jpg" width="1760" height="880"><img class="tile-art" src="/assets/art-bigger.jpg" alt="" width="1000" height="1250"></picture>
+          <img class="tile-art" src="/assets/art-bigger.jpg" alt="" width="1000" height="1250">
           <span class="tile-bar">
             <img class="tile-icon" src="/slightly-bigger/mark-icon.svg" alt="" width="52" height="52">
             <span class="tile-text"><span class="game-name">Slightly Bigger</span><span class="game-state" id="bigger-state">Today's run is ready.</span></span>
+            <span class="tile-go" aria-hidden="true">Play</span>
+          </span>
+        </a>
+      </li>
+      <li>
+        <a class="tile" href="/clean-deck/" id="g-deck">
+          <img class="tile-art" src="/assets/art-cleandeck.jpg" alt="" width="1000" height="1250">
+          <span class="tile-bar">
+            <img class="tile-icon" src="/clean-deck/mark-icon.svg" alt="" width="52" height="52">
+            <span class="tile-text"><span class="game-name">Clean Deck Daily</span><span class="game-state" id="deck-state">Today's deal is ready.</span></span>
             <span class="tile-go" aria-hidden="true">Play</span>
           </span>
         </a>
@@ -77,6 +87,6 @@
     <a href="https://github.com/knightshiftlabs/the-lineup-game">Source</a>
   </footer>
 </div>
-<script type="module" src="/assets/hub.js?v=9"></script>
+<script type="module" src="/assets/hub.js?v=10"></script>
 </body>
 </html>

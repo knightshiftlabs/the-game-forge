@@ -1,5 +1,5 @@
 // Checks that the puzzle files the games need are really there. Runs in the visitor's browser, against this same site.
-import { localDate, addDays } from "/assets/forge.js?v=9";
+import { localDate, addDays } from "/assets/forge.js?v=10";
 
 const list = document.getElementById("checks");
 const row = (state, label, note) => {
@@ -30,16 +30,21 @@ try {
 } catch { results.push(row("bad", "Past lineups", "Unavailable")); }
 
 try {
-  const { today: chaiDay, plan, ROUNDS } = await import("/cutting-chai/daily.js?v=9");
+  const { today: chaiDay, plan, ROUNDS } = await import("/cutting-chai/daily.js?v=10");
   const n = chaiDay(), ok = plan(n).length === ROUNDS && (await fetch("/cutting-chai/game.js", { cache: "no-store" })).ok;
   results.push(row(ok ? "ok" : "bad", "Cutting Chai", ok ? `Chai #${n} ready` : "Looks wrong"));
 } catch { results.push(row("bad", "Cutting Chai", "Unavailable")); }
 
 try {
-  const { today: day, pair } = await import("/slightly-bigger/daily.js?v=9");
+  const { today: day, pair } = await import("/slightly-bigger/daily.js?v=10");
   const n = day(), ok = pair(n).every(Boolean) && (await fetch("/slightly-bigger/things.js", { cache: "no-store" })).ok;
   results.push(row(ok ? "ok" : "bad", "Slightly Bigger", ok ? `Day ${n} ready` : "Looks wrong"));
 } catch { results.push(row("bad", "Slightly Bigger", "Unavailable")); }
+
+try {
+  const ok = (await Promise.all(["engine.js", "daily.js", "lib/three.min.js"].map(f => fetch("/clean-deck/" + f, { cache: "no-store" })))).every(r => r.ok);
+  results.push(row(ok ? "ok" : "bad", "Clean Deck Daily", ok ? "Today's deal ready" : "Looks wrong"));
+} catch { results.push(row("bad", "Clean Deck Daily", "Unavailable")); }
 
 const bad = results.includes("bad");
 document.getElementById("overall").textContent = bad ? "Something needs attention. The Lineup will use a backup puzzle if today's is missing." : repeatToday ? "Today's games are ready. The Lineup is repeating an earlier puzzle today." : "All good. Today's games are ready.";

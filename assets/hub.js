@@ -1,7 +1,7 @@
 // The hub shows, for each game, whether today's puzzle has been played. Everything comes from this device.
-import { localDate, store, registerOffline, LINEUP_STATS_KEY } from "/assets/forge.js?v=9";
-import { today as chaiDay, ROUNDS } from "/cutting-chai/daily.js?v=9";
-import { today as biggerDay } from "/slightly-bigger/daily.js?v=9";
+import { localDate, store, registerOffline, LINEUP_STATS_KEY } from "/assets/forge.js?v=10";
+import { today as chaiDay, ROUNDS } from "/cutting-chai/daily.js?v=10";
+import { today as biggerDay } from "/slightly-bigger/daily.js?v=10";
 
 const s = store.get(LINEUP_STATS_KEY, null);
 const state = document.getElementById("lineup-state");
@@ -25,10 +25,15 @@ const things = n => `${n} ${n === 1 ? "thing" : "things"}`;
 if (bigger && mine && Array.isArray(mine.c)) { bigger.textContent = `Played today: ${things(mine.c.length)}. A new pair tomorrow.`; bigger.classList.add("done"); }
 else if (bigger && run && run.day === biggerDay() && !run.past && Array.isArray(run.chain)) bigger.textContent = `Today's run is paused at ${things(run.chain.length)}.`;
 
+const deck = document.getElementById("deck-state"), cd = store.get("cleandeckdaily.v1", null), now = new Date(), dayNo = Math.round(Date.UTC(now.getFullYear(), now.getMonth(), now.getDate()) / 864e5);
+const won = cd && cd.days && cd.days[dayNo];
+if (deck && won && [1, 2, 3].includes(won.s)) { deck.textContent = `Won today with ${won.s} ${won.s === 1 ? "star" : "stars"}. New deal tomorrow.`; deck.classList.add("done"); }
+else if (deck && cd && cd.cur && cd.cur.n === dayNo && Array.isArray(cd.cur.log) && cd.cur.log.length) deck.textContent = "Today's deal is waiting where you left it.";
+
 registerOffline();
 
-// Cutting Chai and Slightly Bigger have their own stylesheets and do not join in the soft page-to-page fade, so skip it when going to them.
+// Cutting Chai, Slightly Bigger and Clean Deck Daily have their own stylesheets and do not join in the soft page-to-page fade, so skip it when going to them.
 addEventListener("pageswap", e => {
   const to = e.activation && e.activation.entry && e.activation.entry.url;
-  if (e.viewTransition && to && /^\/(cutting-chai|slightly-bigger)\//.test(new URL(to).pathname)) e.viewTransition.skipTransition();
+  if (e.viewTransition && to && /^\/(cutting-chai|slightly-bigger|clean-deck)\//.test(new URL(to).pathname)) e.viewTransition.skipTransition();
 });
