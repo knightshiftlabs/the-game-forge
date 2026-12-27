@@ -1,37 +1,36 @@
 {
   "date": "2026-12-28",
   "dayNum": 208,
-  "category": "World Geography",
-  "question": "Rank these 5 countries from largest to smallest",
-  "criteria": "Total area",
+  "category": "Space & Planets",
+  "question": "Rank these 5 planets from longest to shortest day",
+  "criteria": "Time from one noon to the next",
   "order": "desc",
   "items": [
     {
-      "name": "Russia",
-      "value": 17.1,
-      "display": "17.1 million km²"
+      "name": "Mercury",
+      "value": 4222.6,
+      "display": "4,223 hours"
     },
     {
-      "name": "Canada",
-      "value": 9.98,
-      "display": "9.98 million km²"
+      "name": "Venus",
+      "value": 2802,
+      "display": "2,802 hours"
     },
     {
-      "name": "United States",
-      "value": 9.83,
-      "display": "9.83 million km²"
+      "name": "Mars",
+      "value": 24.7,
+      "display": "24.7 hours"
     },
     {
-      "name": "China",
-      "value": 9.6,
-      "display": "9.6 million km²"
+      "name": "Uranus",
+      "value": 17.2,
+      "display": "17.2 hours"
     },
     {
-      "name": "Brazil",
-      "value": 8.52,
-      "display": "8.52 million km²"
+      "name": "Jupiter",
+      "value": 9.9,
+      "display": "9.9 hours"
     }
   ],
-  "source": "fallback",
-  "repeat": true
+  "source": "fallback"
 }
