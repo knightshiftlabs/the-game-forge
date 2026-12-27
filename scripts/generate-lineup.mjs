@@ -102,6 +102,7 @@ Reply with ONLY a JSON object, no other text: {"all_correct": true or false, "is
 // Second opinion on the facts. Returns {verified: true} | {verified: false, issues} (a problem was found)
 // | {verified: null} (could not be checked: no answer, no search available, or an unreadable reply).
 export async function verifyFacts(puzzle, { call, models, log = () => {} }) {
+  let down = 0;
   for (const model of models) {
     try {
       const text = await call(model, verifyPrompt(puzzle), { search: true });
@@ -110,14 +111,15 @@ export async function verifyFacts(puzzle, { call, models, log = () => {} }) {
       if (o && o.all_correct === false) return { verified: false, issues: Array.isArray(o.issues) ? o.issues.map(String).slice(0, 5) : [] };
       log(`    fact-check (${model}): unclear answer`);
     } catch (e) {
+      if (isUnavailable(e)) down++;
       log(`    fact-check (${model}) not available: ${brief(e)}`); // try the next model
     }
   }
-  return { verified: null };
+  return { verified: null, down: down === models.length };
 }
 
 // Make one day's puzzle. Returns {puzzle, source, model, verified} or null if every attempt failed.
-export async function generateForDate(date, { call, models, recent = [], used = [], verify = true, strictVerify = true, log = () => {}, wait = pause, deadline = Infinity }) {
+export async function generateForDate(date, { call, models, recent = [], used = [], verify = true, strictVerify = true, log = () => {}, wait = pause, deadline = Infinity, state = {} }) {
   const { prompt, category } = buildPrompt(date, null, recent);
   for (let attempt = 1, moved = 0; attempt <= MAX_ATTEMPTS; attempt++) {
     if (Date.now() > deadline) { log("  out of time for this run"); return null; }
@@ -133,7 +135,7 @@ export async function generateForDate(date, { call, models, recent = [], used = 
       if (verify) {
         const r = await verifyFacts(v.puzzle, { call, models, log });
         if (r.verified === false) { log(`  attempt ${attempt} (${model}) fact-check failed: ${(r.issues || []).join("; ") || "no detail"}`); continue; }
-        if (r.verified === null && strictVerify) { log(`  attempt ${attempt} (${model}) could not be fact-checked, so it was not used`); continue; }
+        if (r.verified === null && strictVerify) { log(`  attempt ${attempt} (${model}) could not be fact-checked, so it was not used`); if (r.down) { state.noCheck = true; return null; } continue; }
         verified = r.verified;
       }
       return { puzzle: { ...v.puzzle, date, dayNum: dayNumFor(date) }, source: "ai", model, verified };
@@ -230,7 +232,8 @@ async function usedPuzzles(dir, date) {
 
 export async function run({ dir, today, ahead = 7, hour = 0, call, models, pool, verify = true, strictVerify = true, fallbackOnly = false, log = console.log, wait = pause, deadline = Date.now() + BUDGET_MS }) {
   models = [...models]; // reordered as models turn out to be busy
-  const summary = { created: [], fallback: [], pending: [] };
+  const state = {}; // noCheck: no model can check facts right now, so asking for more puzzles would only waste quota
+  const summary = { created: [], fallback: [], repeats: [], pending: [] };
   const lastSafeDay = addDays(today, 1); // anything up to here must exist when this run ends
   for (let i = 0; i <= ahead; i++) {
     const date = addDays(today, i);
@@ -242,7 +245,7 @@ export async function run({ dir, today, ahead = 7, hour = 0, call, models, pool,
     const used = await usedPuzzles(dir, date);
     const recent = await recentContext(dir, date);
     let made = null;
-    if (!fallbackOnly && call) made = await generateForDate(date, { call, models, recent, used, verify, strictVerify, log, wait, deadline });
+    if (!fallbackOnly && call && !state.noCheck) made = await generateForDate(date, { call, models, recent, used, verify, strictVerify, log, wait, deadline, state });
     if (made) {
       await writePuzzle(dir, date, made.puzzle, { source: made.source, model: made.model, verified: made.verified });
       summary.created.push(date);
@@ -253,6 +256,7 @@ export async function run({ dir, today, ahead = 7, hour = 0, call, models, pool,
       const p = pickFallback(date, pool, used);
       await writePuzzle(dir, date, p, { source: "fallback", repeat: p.repeat });
       summary.fallback.push(date);
+      if (p.repeat) summary.repeats.push(date);
       log(`${date}: wrote a backup puzzle`);
     } else {
       summary.pending.push(date);
@@ -290,12 +294,12 @@ async function main() {
     strictVerify: process.env.STRICT_VERIFY !== "0",
   });
   console.log(`done: ${s.created.length} created, ${s.fallback.length} backup, ${s.pending.length} waiting`);
-  if (s.pending.length && !s.fallback.length) console.log(`::warning::${s.pending.length} later day(s) still have no puzzle. The next run tries again.`);
+  if (s.pending.length) console.log(`::warning::${s.pending.length} later day(s) still have no puzzle. The next run tries again.`);
   if (!apiKey && !fallbackOnly) {
     console.error("GEMINI_API_KEY is not set. Add it under the repository's Settings → Secrets and variables → Actions.");
     process.exitCode = 1;
-  } else if (s.fallback.length > 0 && !fallbackOnly) {
-    console.error("Generation failed and a backup puzzle was used. See the log above for why.");
+  } else if (s.repeats.length > 0 && !fallbackOnly) {
+    console.error("Generation failed and an earlier puzzle had to be repeated. See the log above for why.");
     process.exitCode = 1; // makes GitHub email you; the game itself is fine
   }
 }

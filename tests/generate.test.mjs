@@ -144,6 +144,13 @@ test("fact-check: a puzzle nobody could check is held back, unless STRICT_VERIFY
   assert.equal((await verifyFacts(good(), { call: garbled.call, models: MODELS })).verified, null);
 });
 
+test("fact-check: when no model can check, the run stops asking for puzzles", async () => {
+  const dir = tmpDir(), f = fake((m, p, o, n) => { if (o.search) throw new GeminiError(429, "quota"); return JSON.stringify(numbered(n)); });
+  const s = await run({ dir, today: TODAY, call: f.call, models: [...MODELS], wait: async () => {}, pool: POOL, log: silent });
+  assert.equal(f.calls.filter(c => !c.search).length, 1);
+  assert.equal(s.fallback.length, 2); assert.deepEqual(s.repeats, []); assert.equal(s.created.length, 0);
+});
+
 test("fact-check: when one model cannot check, the next one does", async () => {
   const f = fake(m => { if (m === "m1") throw new GeminiError(503, "busy"); return okVerify; });
   assert.equal((await verifyFacts(good(), { call: f.call, models: MODELS })).verified, true);

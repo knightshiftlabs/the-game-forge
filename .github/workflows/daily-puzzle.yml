@@ -2,7 +2,7 @@
 #
 # Runs every 3 hours. Each run does nothing if today and the next seven days (UTC) already have a puzzle,
 # so most runs finish in seconds with no commit. If today or tomorrow would be empty, a backup puzzle is
-# committed and the run is marked failed (GitHub emails the repository owner). Later days just wait for the next run.
+# committed. The run is only marked failed (GitHub emails the repository owner) when that means repeating one.
 #
 # Needs one repository secret:  GEMINI_API_KEY   (Settings -> Secrets and variables -> Actions -> New repository secret)
 # Optional repository variable: GEMINI_MODEL     (a model name to try first, e.g. when Google retires one)
