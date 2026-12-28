@@ -1,8 +1,8 @@
 // The hub shows, for each game, whether today's puzzle has been played. Everything comes from this device.
-import { localDate, store, registerOffline, LINEUP_STATS_KEY } from "/assets/forge.js?v=14";
-import { look, next, marks, card, share, can3d } from "/assets/today.js?v=14";
-import { today as chaiDay, ROUNDS } from "/cutting-chai/daily.js?v=14";
-import { today as biggerDay } from "/slightly-bigger/daily.js?v=14";
+import { localDate, store, registerOffline, LINEUP_STATS_KEY } from "/assets/forge.js?v=15";
+import { look, next, marks, card, share, can3d } from "/assets/today.js?v=15";
+import { today as chaiDay, ROUNDS } from "/cutting-chai/daily.js?v=15";
+import { today as biggerDay } from "/slightly-bigger/daily.js?v=15";
 
 const s = store.get(LINEUP_STATS_KEY, null);
 const state = document.getElementById("lineup-state");
