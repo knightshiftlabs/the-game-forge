@@ -1,10 +1,11 @@
 // The Lineup: loads today's puzzle for the player's own date, runs the game, keeps stats on this device only.
-import { localDate, addDays, dayNumber, store, toast, swap, registerOffline, LINEUP_STATS_KEY } from "/assets/forge.js?v=13";
-import { grade, shareText, summary, resultMessage, liveStreak, recordGame, untilMidnight, cleanPuzzle, correctOrderOf, arrivalOrder, scaleOf } from "./scoring.js?v=13";
-import { FIRST, puzzleFor, categoryFor, closest, daysBefore } from "./daily.js?v=13";
-import { CHECKED } from "./tables.js?v=13";
-import { Line } from "./line.js?v=13";
-import * as sound from "./sound.js?v=13";
+import { panel, keepLineup } from "/assets/today.js?v=14";
+import { localDate, addDays, dayNumber, store, toast, swap, registerOffline, LINEUP_STATS_KEY } from "/assets/forge.js?v=14";
+import { grade, shareText, summary, resultMessage, liveStreak, recordGame, untilMidnight, cleanPuzzle, correctOrderOf, arrivalOrder, scaleOf } from "./scoring.js?v=14";
+import { FIRST, puzzleFor, categoryFor, closest, daysBefore } from "./daily.js?v=14";
+import { CHECKED } from "./tables.js?v=14";
+import { Line } from "./line.js?v=14";
+import * as sound from "./sound.js?v=14";
 
 const $ = id => document.getElementById(id);
 const el = {
@@ -164,6 +165,7 @@ async function finishChanged(s) {
 }
 
 function paintNext() {
+  const f = $("forge"); f.hidden = state.mode !== "daily"; if (!f.hidden) f.replaceChildren(panel("lineup"));
   el.next.textContent = state.mode === "daily" ? `Next lineup in ${untilMidnight()}` : "This one doesn't count toward your streak.";
 }
 
@@ -177,7 +179,7 @@ el.lock.addEventListener("click", () => {
     s.lastPlayerOrder = names;
     s.lastDayNum = state.dayNum;
     store.set(LINEUP_STATS_KEY, s);
-    store.set("tl_seen", true); store.remove(RUN_KEY);
+    store.set("tl_seen", true); store.remove(RUN_KEY); keepLineup(right);
   }
   finish({ playerNames: names, animate: true });
 });

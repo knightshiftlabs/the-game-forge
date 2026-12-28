@@ -303,6 +303,34 @@ const finish = async (page, spots) => { await fill(page, spots); await page.wait
     await page.click("#tour"); assert.equal(await page.textContent("#sname"), "Klondike"); await page.keyboard.press("ArrowRight"); assert.equal(await page.textContent("#sname"), "Pyramid"); await page.context().setOffline(false);
   }, browser, port, { allowConsole: true, context: { serviceWorkers: "allow", ...still } });
 
+  // ── Today's Forge ──
+  const seed = page => page.evaluate(async () => {
+    const d = new Date(), day = Math.round(Date.UTC(d.getFullYear(), d.getMonth(), d.getDate()) / 864e5), c = await import("/cutting-chai/daily.js"), b = await import("/slightly-bigger/daily.js"), n = c.today(), full = { m: [1, 1, 1, 1, 1], o: [1, 2, 3, 4, 5], v: [1, 1, 1, 1, 1], t: 1 };
+    localStorage.setItem("chai_days", JSON.stringify({ [n]: full, [n - 1]: full })); localStorage.setItem("sb_days", JSON.stringify({ [b.today()]: { c: [["dog", .8]] } })); localStorage.setItem("cleandeckdaily.v1", JSON.stringify({ days: { [day]: { s: 3, t: 90, m: 100, log: [] } } }));
+  });
+
+  await test("Today's Forge: hidden on a first visit, then marks, streak, the next game, and one result to share", async (page, base, { errors }) => {
+    await page.goto(base + "/"); assert.ok(await page.isHidden("#today")); await seed(page); await page.reload(); await page.waitForSelector("#today:not([hidden])");
+    assert.equal(await page.textContent("#today-line"), "3 of 4 played, 2-day streak."); assert.equal((await page.$$("#today .on")).length, 3); assert.equal(await page.textContent("#today-next"), "Want to play The Lineup next?");
+    await page.click("#today-share"); await page.waitForFunction(() => /Copied/.test(document.getElementById("today-say").textContent)); assert.match(await page.evaluate(() => navigator.clipboard.readText()), /^The Game Forge, 20 January\n⬜ The Lineup\n✅ Cutting Chai: 15 ml off/);
+    await page.click("#today-next"); await finish(page); await page.waitForSelector("#forge .tf.full"); assert.equal((await page.$$("#forge .on")).length, 4); assert.match(await page.evaluate(() => localStorage.tl_days), /^{"\d+":\d}$/);
+    await page.click("#forge .tf"); await page.waitForSelector("#today.full"); assert.match(await page.textContent("#today-line"), /All four done\. 2-day streak/); assert.ok(await page.isHidden("#today-next")); assert.deepEqual(errors, []);
+  }, browser, port, { context: still });
+
+  await test("Every result screen asks about the next game, and practice does not", async (page, base, { errors }) => {
+    await page.goto(base + "/lineup/"); await finish(page); assert.match(await page.textContent("#forge .tf-text"), /^Want to play Cutting Chai next\?$/); await page.click("#practice-btn"); await page.waitForTimeout(300); assert.ok(await page.isHidden("#forge"));
+    await seed(page); await page.goto(base + "/cutting-chai/"); await page.waitForTimeout(500); await page.click("#daily"); await page.waitForSelector("#over.on .tf"); assert.match(await page.textContent("#over .tf-text"), /all four today/);
+    await page.evaluate(() => localStorage.removeItem("cleandeckdaily.v1")); await page.evaluate(() => localStorage.removeItem("tgf_days")); await page.goto(base + "/slightly-bigger/?test"); await page.click("#b-daily"); await over(page); await page.waitForTimeout(600);
+    assert.match(await page.textContent("#o-forge .tf-text"), /^Want to play Clean Deck Daily next\?$/); await page.focus("#o-forge .tf"); await page.keyboard.press("Enter"); await page.waitForURL(/clean-deck/); assert.deepEqual(errors, []);
+  }, browser, port, { context: still });
+
+  await test("Without 3D graphics: Clean Deck Daily explains itself and leads somewhere, and the hub and status page say so", async (page, base, { errors }) => {
+    await page.addInitScript(() => { const g = HTMLCanvasElement.prototype.getContext; HTMLCanvasElement.prototype.getContext = function (t, ...a) { return /webgl/.test(t) ? null : g.call(this, t, ...a); }; });
+    await page.goto(base + "/"); assert.match(await page.textContent("#deck-state"), /Needs 3D graphics/); await page.click("#g-deck"); await page.waitForSelector("#flat .tf"); assert.match(await page.textContent("#flat"), /3D graphics are off or missing/);
+    assert.match(await page.textContent("#flat .tf-text"), /^Want to play The Lineup next\?$/); await page.click("#flat a[href='/status.html']"); await page.waitForSelector("#device li:nth-child(2)"); assert.match(await page.textContent("#fits"), /Clean Deck Daily won’t open here/); assert.match(await page.textContent("#overall"), /in place/);
+    assert.deepEqual(errors.filter(e => !/WebGL/i.test(e)), []);
+  }, browser, port, { context: still });
+
   await browser.close(); server.close();
   console.log(`\n${passed} passed`);
 })();

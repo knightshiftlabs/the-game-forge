@@ -22,9 +22,10 @@
 <meta name="twitter:card" content="summary_large_image">
 <link rel="icon" type="image/svg+xml" href="/assets/mark-icon.svg">
 <link rel="manifest" href="/manifest.json">
-<link rel="stylesheet" href="/fonts/fonts.css?v=13">
-<link rel="stylesheet" href="/assets/forge.css?v=13">
-<link rel="stylesheet" href="/assets/hub.css?v=13">
+<link rel="stylesheet" href="/fonts/fonts.css?v=14">
+<link rel="stylesheet" href="/assets/forge.css?v=14">
+<link rel="stylesheet" href="/assets/hub.css?v=14">
+<link rel="stylesheet" href="/assets/today.css?v=14">
 </head>
 <body>
 <div class="shell">
@@ -35,6 +36,12 @@
     <h1 class="title">A playground for curious minds.</h1>
     <p class="lede">Original games. Unexpected challenges. A little friendly competition. Nothing to sign up for.</p>
 
+    <section class="today" id="today" aria-labelledby="today-h" hidden>
+      <div class="today-head"><h2 id="today-h">Today’s Forge</h2><p id="today-line"></p></div>
+      <span id="today-marks"></span>
+      <div class="today-foot"><a class="btn-go" id="today-next" href="/"></a><button class="btn-share" id="today-share" type="button">Share today</button></div>
+      <p class="today-say" id="today-say" role="status"></p>
+    </section>
     <ul class="games">
       <li>
         <a class="tile" href="/lineup/" id="g-lineup">
@@ -88,6 +95,6 @@
     <a href="https://byknightshift.com">KnightShift Labs</a>
   </footer>
 </div>
-<script type="module" src="/assets/hub.js?v=13"></script>
+<script type="module" src="/assets/hub.js?v=14"></script>
 </body>
 </html>

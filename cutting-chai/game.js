@@ -1,7 +1,8 @@
 // Cutting Chai: drawing, sound, rules and screens. No libraries.
-import{G,TIER,ROUNDS,today,dateOf,plan}from'/cutting-chai/daily.js?v=13';
-import{registerOffline}from'/assets/forge.js?v=13';
-import{CAST,MOOD,paintFriend}from'/assets/friends.js?v=13';
+import{panel}from'/assets/today.js?v=14';
+import{G,TIER,ROUNDS,today,dateOf,plan}from'/cutting-chai/daily.js?v=14';
+import{registerOffline}from'/assets/forge.js?v=14';
+import{CAST,MOOD,paintFriend}from'/assets/friends.js?v=14';
 
 const $=i=>document.getElementById(i),cv=$('c'),TAU=Math.PI*2;
 let X=cv.getContext('2d');
@@ -152,7 +153,7 @@ const canShare=top===self&&!!navigator.share&&matchMedia('(pointer:coarse)').mat
 async function share(){const t=shareText();
   if(canShare){try{await navigator.share({text:t});return}catch(e){if(e.name==='AbortError')return}}
   try{await navigator.clipboard.writeText(t);toast('Copied. Paste it anywhere.')}catch{let a=$('raw');if(!a){a=document.createElement('textarea');a.id='raw';a.readOnly=true;a.setAttribute('aria-label','Your result');a.addEventListener('blur',()=>setTimeout(()=>a.remove(),0));document.body.append(a)}a.value=t;a.focus();a.select();let ok=false;try{ok=document.execCommand('copy')}catch{}if(ok){a.remove();toast('Copied. Paste it anywhere.')}else toast('Select the text below and copy it.')}}
-function sheet(){$('over').setAttribute('aria-hidden','false');$('over').classList.add('on');$('hud').classList.add('off');overAt=now;set('over')}
+function sheet(){const f=$('forge');f.replaceChildren();if(mode==='daily'&&rec.t&&dayN===today())f.append(panel('chai'));$('over').setAttribute('aria-hidden','false');$('over').classList.add('on');$('hud').classList.add('off');overAt=now;set('over')}
 /* panels */
 let open=null,back2=null;
 function show3(id){audio();back2=document.activeElement;open=$(id);openT=performance.now()+120;open.classList.add('on');$('scrim').classList.add('on');$('title').inert=true;open.querySelector('.x').focus({preventScroll:true})}

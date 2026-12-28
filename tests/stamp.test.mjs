@@ -26,3 +26,8 @@ test("everything on the offline list exists", () => {
     assert.ok(fs.existsSync(new URL(".." + (p.endsWith("/") ? p + "index.html" : p), import.meta.url)), p);
   }
 });
+
+test("the version in package.json is the newest one in the changelog", () => {
+  const read = f => fs.readFileSync(new URL("../" + f, import.meta.url), "utf8");
+  assert.equal(/^## \[(\d+\.\d+\.\d+)\] - \d{4}-\d\d-\d\d$/m.exec(read("CHANGELOG.md"))[1], JSON.parse(read("package.json")).version);
+});

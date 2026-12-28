@@ -1,0 +1,31 @@
+# Changelog
+
+What changed on [thegameforge.win](https://thegameforge.win), newest first. Version numbers began with 1.0.0; how they work is in the [README](README.md#versions).
+
+## [1.1.0] - 2026-12-28
+
+### Added
+- Today's Forge. The front page shows which of the four games you have finished today, and a streak that any one game keeps going. Days you had already played count where the game had saved them.
+- "Want to play Cutting Chai next?" Every result screen now shows today's four games and offers one you haven't played.
+- Share today: one result for all four games, as a picture on phones that allow it, or as text.
+- The status page checks your browser too, separately from whether today's games are in place.
+
+### Changed
+- Clean Deck Daily no longer leaves you at a dead end when 3D graphics are off. It says why, and offers another game. The front page says so before you open it, and it is not suggested as the next game there.
+- The privacy page is plainer about what is counted: your scores stay on your device, and cookie-free analytics count total visits.
+- The Lineup keeps your score for each day on your device. Before, it only remembered the latest.
+
+## [1.0.0] - 2026-12-27
+
+### Added
+- Clean Deck Daily, one solitaire deal a day on a 3D table.
+
+### Changed
+- The Lineup works out each day from fact tables with sources that come with the game. No AI service makes the puzzles any more, and there is no scheduled job. This applies to days from 29 December 2026.
+
+## Before version numbers
+
+- **25 December 2026:** Slightly Bigger added.
+- **24 December 2026:** Cutting Chai added. A new look for the front page and The Lineup, where friends now arrive one at a time.
+- **27 November 2026:** Rebuilt as The Game Forge, with a front page for several games. Accounts, sign-in and the puzzle server were removed.
+- **June 2026:** The Lineup, the first game.

@@ -38,3 +38,18 @@ main { padding-top: clamp(40px, 8vw, 88px); }
   .lede { animation-delay: .06s; } .games li:nth-child(1) { animation-delay: .12s; } .games li:nth-child(2) { animation-delay: .17s; } .games li:nth-child(3) { animation-delay: .21s; } .games li:nth-child(4) { animation-delay: .24s; }
   @keyframes rise { from { opacity: 0; transform: translateY(14px); } }
 }
+
+/* Today's Forge */
+.today { margin-top: clamp(28px, 4vw, 44px); padding: 22px; border-radius: 28px; background: var(--ink-2); box-shadow: var(--lift-1); display: grid; gap: 16px; }
+.today h2 { font-size: 1.5rem; font-weight: 700; line-height: 1.15; letter-spacing: -.028em; }
+.today-head p { margin-top: 4px; color: var(--ash); }
+.today .tf-marks { gap: 14px; } .today .tf-marks > span, .today .tf-marks img { width: 44px; height: 44px; } .today .tf-marks img { border-radius: 11px; }
+.today .tf-marks .on::after { width: 20px; height: 20px; box-shadow: 0 0 0 2.5px var(--ink-2); }
+.today-foot { display: flex; flex-wrap: wrap; gap: 10px; }
+.btn-go, .btn-share { min-height: 48px; padding: 0 20px; display: grid; place-items: center; border-radius: 24px; font-weight: 600; text-decoration: none; text-align: center; transition: transform .16s var(--ease), background .2s; }
+.btn-go { background: var(--paper); color: var(--ink-2); } .btn-share { background: var(--ink-3); }
+.btn-go:active, .btn-share:active { transform: scale(.97); }
+.today-say { color: var(--ash); font-size: .9375rem; } .today-say:empty { display: none; }
+@media (max-width: 479px) { .btn-go, .btn-share { flex: 1 1 100%; } }
+@media (min-width: 720px) { .today { grid-template-columns: 1fr auto; align-items: center; padding: 26px 28px; } .today-foot, .today-say { grid-column: 1 / -1; } }
+@media (prefers-reduced-motion: no-preference) { .today { animation: rise .7s .1s var(--ease) both; } }

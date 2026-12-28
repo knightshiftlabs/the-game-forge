@@ -1,7 +1,8 @@
 // Slightly Bigger: screens, clock, saves and sharing. The rules are in core.js, the 3D world in world.js.
-import * as C from "./core.js?v=13";
-import { World } from "./world.js?v=13";
-import { sound, setSound, wake, rest } from "./sound.js?v=13";
+import { panel as nextUp, forget } from "/assets/today.js?v=14";
+import * as C from "./core.js?v=14";
+import { World } from "./world.js?v=14";
+import { sound, setSound, wake, rest } from "./sound.js?v=14";
 
 const $ = id => document.getElementById(id), clamp = (v, a, b) => (v < a ? a : v > b ? b : v), body = document.body;
 const store = {
@@ -168,7 +169,7 @@ function results(fresh) {
   if (v.tiny && n > 1) facts.push(el("p", "", b("Smallest step: "), `${C.label(v.tiny.a.t, v.tiny.a.as)} to ${C.label(v.tiny.b.t, v.tiny.b.as)}, ${C.times(v.tiny.r)}.`));
   if (new_.size) facts.push(el("p", "", b(`${plural(new_.size, "new thing")} `), "in your collection."));
   if (run.unknown.length) facts.push(el("p", "", b("Words I didn’t know: "), [...new Set(run.unknown)].slice(0, 8).join(", ") + "."));
-  $("o-facts").replaceChildren(...facts);
+  $("o-facts").replaceChildren(...facts); $("o-forge").replaceChildren(...(daily && run.day === C.today() ? [nextUp("bigger")] : []));
   $("o-share").textContent = daily ? "Share" : "Play again"; $("o-again").textContent = daily ? "Play this pair again" : "Share"; const s = streak(); $("o-next").textContent = daily ? `${s > 1 ? `${s}-day streak. ` : ""}Next one in ${until()}.` : "";
   world.pace = 8.5; world.tall = 0; if (mode !== "over" && mode !== "home") go("over"); else go("over"); $("over").scrollTop = 0; const ch = $("o-chain"); requestAnimationFrame(() => { ch.scrollLeft = 0; if (fresh && n > 4 && !still.matches) { ch.scrollLeft = ch.scrollWidth; ch.scrollTo({ left: 0, behavior: "smooth" }); } });
   if (fresh) { sound.end(n > 11); buzz([12, 50, 24]); spring($("o-n"), "scale(.8)"); } $("live").textContent = `${n} ${$("o-what").textContent}. ${C.rank(n)}.`; $("over").tabIndex = -1; $("over").focus({ preventScroll: true });
@@ -249,7 +250,7 @@ $("b-stats").onclick = () => open("Statistics", () => {
 let sure = false;
 $("b-set").onclick = () => open("Settings", () => {
   const units = el("div", "line", el("span", "", "Sizes in"), seg("Sizes in", [[false, "Metres"], [true, "Feet"]], !!set.ft, v => { set.ft = v; store.set("sb_set", set); })), how = el("ol", "how", ...["You get something small to start from.", "Type something bigger, then something bigger than that.", "Fit in as many things as you can before the finish. Small steps leave more room."].map(t => el("li", "", t)));
-  const wipe = el("button", "line warn", el("span", "", "Erase my progress")); sure = false; wipe.onclick = () => { if (!sure) { sure = true; wipe.firstChild.textContent = "Tap again to erase everything"; setTimeout(() => { sure = false; if (wipe.isConnected) wipe.firstChild.textContent = "Erase my progress"; }, 4000); return; } for (const k of ["sb_days", "sb_found", "sb_best", "sb_run"]) store.del(k); days = {}; found = new Set(); best = {}; paintHome(); shut(); toast("Everything is erased"); };
+  const wipe = el("button", "line warn", el("span", "", "Erase my progress")); sure = false; wipe.onclick = () => { if (!sure) { sure = true; wipe.firstChild.textContent = "Tap again to erase everything"; setTimeout(() => { sure = false; if (wipe.isConnected) wipe.firstChild.textContent = "Erase my progress"; }, 4000); return; } for (const k of ["sb_days", "sb_found", "sb_best", "sb_run"]) store.del(k); forget("bigger"); days = {}; found = new Set(); best = {}; paintHome(); shut(); toast("Everything is erased"); };
   const links = el("div", "links", link("All games", "/"), link("Status", "/status.html"), link("Privacy", "/privacy.html"), link("Terms", "/terms.html"), link("Contact", "mailto:hello@thegameforge.win"), link("Source", "https://github.com/knightshiftlabs/the-lineup-game"), link("Licences", "/slightly-bigger/licences.txt"), link("KnightShift Labs", "https://byknightshift.com"));
   return [el("div", "list", toggle("Sound", "", "snd", () => { setSound(set.snd); if (set.snd) { wake(); setTimeout(() => sound.tap(), 60); } }), navigator.vibrate && coarse ? toggle("Vibration", "", "hap", () => buzz(20)) : null, units),
     h3("How to play"), how, P("The clock starts when you start typing and runs for 60 seconds. The daily game is the same for everyone that day, and you get one try."),

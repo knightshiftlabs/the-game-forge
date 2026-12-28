@@ -106,3 +106,5 @@ noscript p { position: absolute; inset: 40% 20px auto; text-align: center; font-
 @media (prefers-reduced-transparency: reduce) { body[data-sky=light] { --glass: #f6efe5; --field: #fff; } body[data-sky=dark] { --glass: #1b2747; --field: #1b2747; } .sheet { --sh: var(--solid, #faf9f7); } .round, .pill, #f, .tag, .sheet { -webkit-backdrop-filter: none; backdrop-filter: none; } }
 @media (prefers-contrast: more) { body[data-sky=light] { --glass: #fff; --field: #fff; --soft: #1c1a19; } body[data-sky=dark] { --glass: #000; --field: #000; --soft: #fff; } .sheet { --ash: var(--ink); } .round, .pill, #f, .tag { box-shadow: inset 0 0 0 1.5px var(--text); } }
 @media (prefers-reduced-motion: reduce) { *, *::before, *::after { animation: none !important; transition: none !important; } }
+
+#o-forge:not(:empty) { margin: 0 0 14px; }

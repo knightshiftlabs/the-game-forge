@@ -1,7 +1,8 @@
 // The hub shows, for each game, whether today's puzzle has been played. Everything comes from this device.
-import { localDate, store, registerOffline, LINEUP_STATS_KEY } from "/assets/forge.js?v=13";
-import { today as chaiDay, ROUNDS } from "/cutting-chai/daily.js?v=13";
-import { today as biggerDay } from "/slightly-bigger/daily.js?v=13";
+import { localDate, store, registerOffline, LINEUP_STATS_KEY } from "/assets/forge.js?v=14";
+import { look, next, marks, card, share, can3d } from "/assets/today.js?v=14";
+import { today as chaiDay, ROUNDS } from "/cutting-chai/daily.js?v=14";
+import { today as biggerDay } from "/slightly-bigger/daily.js?v=14";
 
 const s = store.get(LINEUP_STATS_KEY, null);
 const state = document.getElementById("lineup-state");
@@ -29,6 +30,20 @@ const deck = document.getElementById("deck-state"), cd = store.get("cleandeckdai
 const won = cd && cd.days && cd.days[dayNo];
 if (deck && won && [1, 2, 3].includes(won.s)) { deck.textContent = `Won today with ${won.s} ${won.s === 1 ? "star" : "stars"}. New deal tomorrow.`; deck.classList.add("done"); }
 else if (deck && cd && cd.cur && cd.cur.n === dayNo && Array.isArray(cd.cur.log) && cd.cur.log.length) deck.textContent = "Today's deal is waiting where you left it.";
+if (deck && !(won && won.s) && !can3d()) deck.textContent = "Needs 3D graphics, which are off in this browser.";
+
+// Today's Forge: shown once there is something to show, so a first visit is just the games.
+const box = document.getElementById("today");
+function forge() {
+  const s = look(); box.hidden = !s.count && !s.streak; if (box.hidden) return;
+  const n = next(s), a = document.getElementById("today-next"), b = document.getElementById("today-share"), days = `${s.streak}-day streak`;
+  document.getElementById("today-line").textContent = s.count === 4 ? `All four done.${s.streak > 1 ? ` ${days}.` : ""} Fresh ones at midnight.` : s.count ? `${s.count} of 4 played${s.streak > 1 ? `, ${days}` : ""}.` : `${days}. Play any one game to keep it.`;
+  document.getElementById("today-marks").replaceChildren(marks(s)); box.classList.toggle("full", s.count === 4);
+  a.hidden = !n; if (n) { a.href = n.url; a.textContent = `Want to play ${n.name} next?`; if (!s.count) a.textContent = `Want to play ${n.name}?`; }
+  b.hidden = !s.count; let file = null; if (s.count) card(s).then(f => { file = f; }).catch(() => {});
+  b.onclick = async () => { document.getElementById("today-say").textContent = await share(s, file); };
+}
+forge(); addEventListener("pageshow", e => { if (e.persisted) location.reload(); });
 
 registerOffline();
 

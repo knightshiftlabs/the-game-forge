@@ -94,3 +94,7 @@ noscript p { position: absolute; inset: auto 20px 40%; text-align: center; font-
 @media (prefers-reduced-transparency: reduce) { :root { --glass: #4a3f47; --sheet: #2a2228; } .sm, #home, #snd, #hub, #helpb, #over, .panel { -webkit-backdrop-filter: none; backdrop-filter: none; } }
 @media (prefers-contrast: more) { :root { --soft: #fff; --sheet: #1b1519; } }
 @media (prefers-reduced-motion: reduce) { *, *::before, *::after { animation: none !important; transition-duration: .01s !important; } }
+
+#forge:not(:empty) { margin-bottom: 14px; }
+/* Held sideways, the next-game card takes the place of the two numbers so everything still fits */
+@media (max-height: 420px) { #over:has(.tf) .nums { display: none; } }

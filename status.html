@@ -4,16 +4,16 @@
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
 <title>Status · The Game Forge</title>
-<meta name="description" content="Whether today's games are in place.">
+<meta name="description" content="Whether today's games are in place, and whether your browser can open them.">
 <meta http-equiv="Content-Security-Policy" content="default-src 'self'; script-src 'self' https://static.cloudflareinsights.com; connect-src 'self' https://cloudflareinsights.com; img-src 'self' data:; style-src 'self'; font-src 'self'; base-uri 'none'; form-action 'none'; object-src 'none'">
 <meta name="color-scheme" content="light dark">
 <meta name="theme-color" media="(prefers-color-scheme: light)" content="#f5f5f7">
 <meta name="theme-color" media="(prefers-color-scheme: dark)" content="#000000">
 <link rel="canonical" href="https://thegameforge.win/status.html">
 <link rel="icon" type="image/svg+xml" href="/assets/mark-icon.svg">
-<link rel="stylesheet" href="/fonts/fonts.css?v=13">
-<link rel="stylesheet" href="/assets/forge.css?v=13">
-<link rel="stylesheet" href="/assets/legal.css?v=13">
+<link rel="stylesheet" href="/fonts/fonts.css?v=14">
+<link rel="stylesheet" href="/assets/forge.css?v=14">
+<link rel="stylesheet" href="/assets/legal.css?v=14">
 </head>
 <body>
 <div class="shell">
@@ -23,8 +23,12 @@
   <main class="doc">
     <h1 class="title">Status</h1>
     <p class="updated" id="when">Checking now.</p>
+    <h2>Today’s games</h2>
     <div class="gist"><p id="overall">Checking that today's games are in place.</p></div>
     <ul class="checks" id="checks" aria-live="polite"></ul>
+    <h2>This browser</h2>
+    <div class="gist"><p id="fits">Checking this browser.</p></div>
+    <ul class="checks" id="device" aria-live="polite"></ul>
     <p class="updated">Every game works out its day from the date, so there is nothing to run out of. If something is wrong, write to <a href="mailto:hello@thegameforge.win">hello@thegameforge.win</a>.</p>
   </main>
   <footer class="foot">
@@ -37,6 +41,6 @@
     <a href="https://byknightshift.com">KnightShift Labs</a>
   </footer>
 </div>
-<script type="module" src="/assets/status.js?v=13"></script>
+<script type="module" src="/assets/status.js?v=14"></script>
 </body>
 </html>
