@@ -1,8 +1,9 @@
 // Cutting Chai: drawing, sound, rules and screens. No libraries.
-import{panel}from'/assets/today.js?v=15';
-import{G,TIER,ROUNDS,today,dateOf,plan}from'/cutting-chai/daily.js?v=15';
-import{registerOffline}from'/assets/forge.js?v=15';
-import{CAST,MOOD,paintFriend}from'/assets/friends.js?v=15';
+import{panel}from'/assets/today.js?v=16';
+import{magnet}from'/assets/feel.js?v=16';
+import{G,TIER,ROUNDS,today,dateOf,plan}from'/cutting-chai/daily.js?v=16';
+import{registerOffline}from'/assets/forge.js?v=16';
+import{CAST,MOOD,paintFriend}from'/assets/friends.js?v=16';
 
 const $=i=>document.getElementById(i),cv=$('c'),TAU=Math.PI*2;
 let X=cv.getContext('2d');
@@ -96,7 +97,7 @@ cv.addEventListener('contextmenu',e=>e.preventDefault());
 addEventListener('keydown',e=>{if(e.key==='Escape'){if(open)shut();else if(st==='ready'||st==='over')goHome();return}if(open){if(e.key==='Tab'){const b=[...open.querySelectorAll('button:not(:disabled)')],a=b[0],z=b[b.length-1];if(e.shiftKey&&document.activeElement===a){e.preventDefault();z.focus()}else if(!e.shiftKey&&document.activeElement===z){e.preventDefault();a.focus()}}return}if((e.code==='Space'||e.code==='Enter')&&!e.target.closest?.('button,textarea')){e.preventDefault();if(!e.repeat)st==='title'?startDaily(today()):press()}});
 addEventListener('keyup',e=>{if(e.code==='Space'||e.code==='Enter')release()});
 document.addEventListener('visibilitychange',()=>{if(document.hidden){if(st!=='title'&&st!=='over')paused=true;pid=null;if(st!=='pour')held=false;A&&A.suspend().catch(()=>{})}else if(A)A.resume().catch(()=>{})});
-$('play').addEventListener('click',()=>start());$('daily').addEventListener('click',()=>startDaily(today()));
+magnet($('daily'));$('play').addEventListener('click',()=>start());$('daily').addEventListener('click',()=>startDaily(today()));
 $('again').addEventListener('click',()=>{if(now-overAt<.25)return;mode==='daily'?share():start()});
 $('home').addEventListener('click',goHome);$('ohome').addEventListener('click',goHome);$('scrim').addEventListener('click',()=>shut());
 $('helpb').addEventListener('click',()=>show3('help'));$('bpast').addEventListener('click',()=>{drawPast();show3('past')});$('bshelf').addEventListener('click',()=>{drawShelf();show3('shelf')});

@@ -1,6 +1,6 @@
 // Today's Forge: what this player has finished today across all four games, a streak they share, and what to play next.
 // Everything is worked out from the records the games already keep on this device.
-import { store, localDate, LINEUP_STATS_KEY } from "/assets/forge.js?v=15";
+import { store, localDate, LINEUP_STATS_KEY } from "/assets/forge.js?v=16";
 
 const DAY = 864e5, CHAI_FIRST = Date.UTC(2026, 11, 24) / DAY, BIGGER_FIRST = Date.UTC(2026, 11, 25) / DAY; // day 1 of each, counted in days
 const KEY = "tgf_days", KEEP = 400;

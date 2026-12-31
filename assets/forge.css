@@ -105,7 +105,7 @@ body::before {
 /* ── buttons ── */
 .btn {
   display: flex; align-items: center; justify-content: center; gap: 10px; width: 100%; min-height: 54px; padding: 0 24px; border-radius: 27px;
-  font-weight: 600; text-decoration: none; transition: transform .16s var(--ease), background .2s, opacity .2s;
+  font-weight: 600; text-decoration: none; transition: transform .16s var(--ease), translate .22s var(--ease), background .2s, opacity .2s;
   -webkit-user-select: none; user-select: none;
 }
 .btn:active { transform: scale(.97); }

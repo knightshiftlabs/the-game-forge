@@ -1,6 +1,6 @@
 // Two separate questions: are today's games on our server, and can this browser run them? Runs in the visitor's browser, against this same site.
-import { localDate, addDays, dayNumber } from "/assets/forge.js?v=15";
-import { can3d } from "/assets/today.js?v=15";
+import { localDate, addDays, dayNumber } from "/assets/forge.js?v=16";
+import { can3d } from "/assets/today.js?v=16";
 
 const list = document.getElementById("checks");
 const row = (state, label, note, to = list) => {
@@ -15,7 +15,7 @@ const get = async url => { const r = await fetch(url, { cache: "no-store" }); if
 const today = localDate();
 const results = [];
 try {
-  const { puzzleFor, FIRST } = await import("/lineup/daily.js?v=15");
+  const { puzzleFor, FIRST } = await import("/lineup/daily.js?v=16");
   for (const [label, date] of [["The Lineup today", today], ["The Lineup tomorrow", addDays(today, 1)]]) {
     const p = date >= FIRST ? puzzleFor(date) : await get(`/lineup/puzzles/${date}.json`);
     const ok = Array.isArray(p.items) && p.items.length === 5;
@@ -24,13 +24,13 @@ try {
 } catch { results.push(row("bad", "The Lineup", "Unavailable")); }
 
 try {
-  const { today: chaiDay, plan, ROUNDS } = await import("/cutting-chai/daily.js?v=15");
+  const { today: chaiDay, plan, ROUNDS } = await import("/cutting-chai/daily.js?v=16");
   const n = chaiDay(), ok = plan(n).length === ROUNDS && (await fetch("/cutting-chai/game.js", { cache: "no-store" })).ok;
   results.push(row(ok ? "ok" : "bad", "Cutting Chai", ok ? `Chai #${n} ready` : "Looks wrong"));
 } catch { results.push(row("bad", "Cutting Chai", "Unavailable")); }
 
 try {
-  const { today: day, pair } = await import("/slightly-bigger/daily.js?v=15");
+  const { today: day, pair } = await import("/slightly-bigger/daily.js?v=16");
   const n = day(), ok = pair(n).every(Boolean) && (await fetch("/slightly-bigger/things.js", { cache: "no-store" })).ok;
   results.push(row(ok ? "ok" : "bad", "Slightly Bigger", ok ? `Day ${n} ready` : "Looks wrong"));
 } catch { results.push(row("bad", "Slightly Bigger", "Unavailable")); }

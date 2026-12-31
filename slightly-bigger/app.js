@@ -1,8 +1,9 @@
 // Slightly Bigger: screens, clock, saves and sharing. The rules are in core.js, the 3D world in world.js.
-import { panel as nextUp, forget } from "/assets/today.js?v=15";
-import * as C from "./core.js?v=15";
-import { World } from "./world.js?v=15";
-import { sound, setSound, wake, rest } from "./sound.js?v=15";
+import { panel as nextUp, forget } from "/assets/today.js?v=16";
+import { hold, magnet, glide } from "/assets/feel.js?v=16";
+import * as C from "./core.js?v=16";
+import { World } from "./world.js?v=16";
+import { sound, setSound, wake, rest } from "./sound.js?v=16";
 
 const $ = id => document.getElementById(id), clamp = (v, a, b) => (v < a ? a : v > b ? b : v), body = document.body;
 const store = {
@@ -210,11 +211,12 @@ async function share() {
 }
 
 // ── panels ──
-const seg = (name, opts, now, pick) => { const g = el("div", "seg"); g.setAttribute("role", "radiogroup"); g.setAttribute("aria-label", name); opts.forEach(([v, t]) => { const b = el("button", "", t); b.setAttribute("role", "radio"); b.setAttribute("aria-checked", String(v === now)); b.onclick = () => { [...g.children].forEach(c => c.setAttribute("aria-checked", String(c === b))); sound.tap(); pick(v); }; g.append(b); }); return g; };
+const seg = (name, opts, now, pick) => { const g = el("div", "seg"); g.setAttribute("role", "radiogroup"); g.setAttribute("aria-label", name); opts.forEach(([v, t]) => { const b = el("button", "", t); b.setAttribute("role", "radio"); b.setAttribute("aria-checked", String(v === now)); b.onclick = () => { g.querySelectorAll("button").forEach(c => c.setAttribute("aria-checked", String(c === b))); sound.tap(); pick(v); }; g.append(b); }); return glide(g); };
 const toggle = (name, small, key, then) => { const b = el("button", "line", el("span", "", name, small && el("small", "", small)), el("span", "switch")); b.setAttribute("role", "switch"); b.setAttribute("aria-checked", String(!!set[key])); b.onclick = () => { set[key] = !set[key]; b.setAttribute("aria-checked", String(set[key])); store.set("sb_set", set); then && then(); }; return b; };
 const h3 = (t, small) => el("h3", "", t, small && el("small", "", small)), P = t => el("p", "", t);
 const link = (t, h) => { const a = el("a", "", t); a.href = h; return a; };
 
+magnet($("b-daily"));
 $("b-daily").onclick = () => { const n = C.today(), p = C.plan(n), r = live(); if (result(n)) return reopen(n); if (r && r.day === n && !r.past) return begin(p.lo, p.hi, { day: n }, r); begin(p.lo, p.hi, { day: n }); };
 
 const MORE_LO = ["virus", "bacteria", "cat", "person"].map(C.known).filter(Boolean), MORE_HI = ["milky way"].map(C.known).filter(Boolean), prac = { lo: C.START[1], hi: C.FINISH[3], free: false };
@@ -247,10 +249,9 @@ $("b-stats").onclick = () => open("Statistics", () => {
   return out;
 });
 
-let sure = false;
 $("b-set").onclick = () => open("Settings", () => {
   const units = el("div", "line", el("span", "", "Sizes in"), seg("Sizes in", [[false, "Metres"], [true, "Feet"]], !!set.ft, v => { set.ft = v; store.set("sb_set", set); })), how = el("ol", "how", ...["You get something small to start from.", "Type something bigger, then something bigger than that.", "Fit in as many things as you can before the finish. Small steps leave more room."].map(t => el("li", "", t)));
-  const wipe = el("button", "line warn", el("span", "", "Erase my progress")); sure = false; wipe.onclick = () => { if (!sure) { sure = true; wipe.firstChild.textContent = "Tap again to erase everything"; setTimeout(() => { sure = false; if (wipe.isConnected) wipe.firstChild.textContent = "Erase my progress"; }, 4000); return; } for (const k of ["sb_days", "sb_found", "sb_best", "sb_run"]) store.del(k); forget("bigger"); days = {}; found = new Set(); best = {}; paintHome(); shut(); toast("Everything is erased"); };
+  const wipe = el("button", "line warn hold", el("span", "", "Erase my progress")); hold(wipe, { idle: "Erase my progress", more: "Keep holding to erase everything", twice: "Press again to erase everything", say: t => { wipe.firstChild.textContent = t; }, done: () => { for (const k of ["sb_days", "sb_found", "sb_best", "sb_run"]) store.del(k); forget("bigger"); days = {}; found = new Set(); best = {}; paintHome(); shut(); toast("Everything is erased"); } });
   const links = el("div", "links", link("All games", "/"), link("Status", "/status.html"), link("Privacy", "/privacy.html"), link("Terms", "/terms.html"), link("Contact", "mailto:hello@thegameforge.win"), link("Source", "https://github.com/knightshiftlabs/the-game-forge"), link("Licences", "/slightly-bigger/licences.txt"), link("KnightShift Labs", "https://byknightshift.com"));
   return [el("div", "list", toggle("Sound", "", "snd", () => { setSound(set.snd); if (set.snd) { wake(); setTimeout(() => sound.tap(), 60); } }), navigator.vibrate && coarse ? toggle("Vibration", "", "hap", () => buzz(20)) : null, units),
     h3("How to play"), how, P("The clock starts when you start typing and runs for 60 seconds. The daily game is the same for everyone that day, and you get one try."),

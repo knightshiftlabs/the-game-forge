@@ -49,6 +49,7 @@ There is no server, no account and no build step. The site is plain HTML, CSS an
 | Path | What it is |
 | --- | --- |
 | `index.html`, `assets/` | The hub and the shared design system (`forge.css`, `forge.js`) |
+| `assets/feel.js` | Small touches the games share: hold to confirm, a button that leans towards a mouse, and a highlight that glides |
 | `assets/today.js`, `today.css` | Today's Forge: what was finished today, the shared streak, the next game, and the picture to share |
 | `assets/friends.js` | The cast both games share, and how to draw them |
 | `lineup/` | The Lineup: page, styles, the queue (`line.js`), scoring, sound, facts (`tables.js`), day (`daily.js`) |

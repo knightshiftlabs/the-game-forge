@@ -1,8 +1,9 @@
 // The hub shows, for each game, whether today's puzzle has been played. Everything comes from this device.
-import { localDate, store, registerOffline, LINEUP_STATS_KEY } from "/assets/forge.js?v=15";
-import { look, next, marks, card, share, can3d } from "/assets/today.js?v=15";
-import { today as chaiDay, ROUNDS } from "/cutting-chai/daily.js?v=15";
-import { today as biggerDay } from "/slightly-bigger/daily.js?v=15";
+import { localDate, store, registerOffline, LINEUP_STATS_KEY } from "/assets/forge.js?v=16";
+import { look, next, marks, card, share, can3d } from "/assets/today.js?v=16";
+import { magnet } from "/assets/feel.js?v=16";
+import { today as chaiDay, ROUNDS } from "/cutting-chai/daily.js?v=16";
+import { today as biggerDay } from "/slightly-bigger/daily.js?v=16";
 
 const s = store.get(LINEUP_STATS_KEY, null);
 const state = document.getElementById("lineup-state");
@@ -43,7 +44,10 @@ function forge() {
   b.hidden = !s.count; let file = null; if (s.count) card(s).then(f => { file = f; }).catch(() => {});
   b.onclick = async () => { document.getElementById("today-say").textContent = await share(s, file); };
 }
-forge(); addEventListener("pageshow", e => { if (e.persisted) location.reload(); });
+forge(); magnet(document.getElementById("today-next"));
+// Pictures that have to be waited for come up softly over the tile's own colour. Ones that are here already just show.
+for (const p of document.querySelectorAll(".tile-art")) if (!p.complete) { p.classList.add("coming"); const here = () => p.classList.remove("coming"); p.addEventListener("load", here, { once: true }); p.addEventListener("error", here, { once: true }); }
+addEventListener("pageshow", e => { if (e.persisted) location.reload(); });
 
 registerOffline();
 

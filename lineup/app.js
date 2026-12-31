@@ -1,11 +1,12 @@
 // The Lineup: loads today's puzzle for the player's own date, runs the game, keeps stats on this device only.
-import { panel, keepLineup } from "/assets/today.js?v=15";
-import { localDate, addDays, dayNumber, store, toast, swap, registerOffline, LINEUP_STATS_KEY } from "/assets/forge.js?v=15";
-import { grade, shareText, summary, resultMessage, liveStreak, recordGame, untilMidnight, cleanPuzzle, correctOrderOf, arrivalOrder, scaleOf } from "./scoring.js?v=15";
-import { FIRST, puzzleFor, categoryFor, closest, daysBefore } from "./daily.js?v=15";
-import { CHECKED } from "./tables.js?v=15";
-import { Line } from "./line.js?v=15";
-import * as sound from "./sound.js?v=15";
+import { panel, keepLineup } from "/assets/today.js?v=16";
+import { magnet } from "/assets/feel.js?v=16";
+import { localDate, addDays, dayNumber, store, toast, swap, registerOffline, LINEUP_STATS_KEY } from "/assets/forge.js?v=16";
+import { grade, shareText, summary, resultMessage, liveStreak, recordGame, untilMidnight, cleanPuzzle, correctOrderOf, arrivalOrder, scaleOf } from "./scoring.js?v=16";
+import { FIRST, puzzleFor, categoryFor, closest, daysBefore } from "./daily.js?v=16";
+import { CHECKED } from "./tables.js?v=16";
+import { Line } from "./line.js?v=16";
+import * as sound from "./sound.js?v=16";
 
 const $ = id => document.getElementById(id);
 const el = {
@@ -169,6 +170,7 @@ function paintNext() {
   el.next.textContent = state.mode === "daily" ? `Next lineup in ${untilMidnight()}` : "This one doesn't count toward your streak.";
 }
 
+magnet(el.lock);
 el.lock.addEventListener("click", () => {
   if (state.played || !state.puzzle || board.order().some(i => !i)) return;
   const names = board.order().map(i => i.name);

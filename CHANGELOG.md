@@ -2,6 +2,14 @@
 
 What changed on [thegameforge.win](https://thegameforge.win), newest first. Version numbers began with 1.0.0; how they work is in the [README](README.md#versions).
 
+## [1.2.0] - 2026-12-31
+
+### Changed
+- Slightly Bigger: "Erase my progress" is now held for a second instead of tapped twice, and the button fills while you hold. Letting go early changes nothing. With a screen reader it is still two presses.
+- Slightly Bigger: switches give a little under the finger, and the highlight glides between Metres and Feet, and between the clock choices.
+- The front page's pictures come up softly on a slow connection instead of popping in.
+- With a mouse, each page's main button leans slightly towards the pointer. Phones, and devices set to reduce motion, are unchanged.
+
 ## [1.1.0] - 2026-12-28
 
 ### Added

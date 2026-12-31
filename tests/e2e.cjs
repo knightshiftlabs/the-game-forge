@@ -53,6 +53,31 @@ const finish = async (page, spots) => { await fill(page, spots); await page.wait
     assert.deepEqual(errors, []);
   }, browser, port);
 
+  await test("slightly bigger: erasing takes a full hold; letting go early, or a short press, changes nothing", async (page, base, { errors }) => {
+    await page.addInitScript(() => localStorage.setItem("sb_days", '{"1":{"c":[1]}}'));
+    await page.goto(base + "/slightly-bigger/"); await page.click("#b-set"); await page.waitForSelector("#panel.on"); await page.waitForTimeout(700);
+    const b = page.locator(".line.hold"), kept = () => page.evaluate(() => localStorage.getItem("sb_days") !== null); await b.scrollIntoViewIfNeeded();
+    const r = await b.boundingBox(); await page.mouse.move(r.x + 40, r.y + 20);
+    await page.mouse.down(); await page.waitForTimeout(400); await page.mouse.up(); await page.waitForTimeout(500);
+    assert.equal(await kept(), true); assert.equal(await b.textContent(), "Keep holding to erase everything"); assert.equal(await b.evaluate(e => e.style.getPropertyValue("--held")), "0.000");
+    await page.mouse.down(); await page.waitForTimeout(1500); await page.mouse.up(); assert.equal(await kept(), false); assert.match(await page.textContent("#toast"), /erased/);
+    assert.deepEqual(errors, []);
+  }, browser, port);
+
+  await test("slightly bigger: a screen reader's two presses erase too, and the highlight lies under the choice", async (page, base) => {
+    await page.addInitScript(() => localStorage.setItem("sb_days", '{"1":{"c":[1]}}'));
+    await page.goto(base + "/slightly-bigger/"); await page.click("#b-set"); await page.waitForSelector("#panel.on"); await page.waitForTimeout(700);
+    const off = () => page.evaluate(() => { const g = document.querySelector(".seg"), a = g.querySelector(".seg-pill").getBoundingClientRect(), b = g.querySelector("[aria-checked=true]").getBoundingClientRect(); return Math.abs(a.x - b.x) + Math.abs(a.width - b.width); });
+    assert.ok(await off() < 1.5); await page.getByRole("radio", { name: "Feet" }).click(); await page.waitForTimeout(600); assert.ok(await off() < 1.5);
+    await page.evaluate(() => document.querySelector(".line.hold").click()); assert.match(await page.textContent(".line.hold"), /Press again/); assert.ok(await page.evaluate(() => localStorage.getItem("sb_days")));
+    await page.evaluate(() => document.querySelector(".line.hold").click()); assert.equal(await page.evaluate(() => localStorage.getItem("sb_days")), null);
+  }, browser, port);
+
+  await test("with a mouse, the main button leans towards the pointer and goes home", async (page, base) => {
+    await page.goto(base + "/cutting-chai/"); const b = page.locator("#daily"), r = await b.boundingBox(), at = () => b.evaluate(e => e.style.translate);
+    await page.mouse.move(r.x + r.width + 12, r.y + r.height / 2); assert.match(await at(), /^[1-9]/); await page.mouse.move(3, 3); assert.equal(await at(), "");
+  }, browser, port, { context: { viewport: { width: 1200, height: 800 } } });
+
   await test("lineup: friends arrive one by one, by tap, drag and number key, then the reveal", async (page, base, { errors, requests }) => {
     await page.goto(base + "/lineup/"); await arrive(page);
     assert.equal((await page.$$(".row")).length, 1); // nobody else is shown early
