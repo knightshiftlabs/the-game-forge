@@ -14,6 +14,7 @@ The version numbers were worked out from the features the code uses, not by tryi
 
 | | JavaScript | 3D graphics (WebGL 2) | Works offline after one visit |
 | --- | --- | --- | --- |
+| A Piano für Elise | Yes | Yes. Without it, a page explains why and offers another game | Yes |
 | The Lineup | Yes | No | Yes |
 | Cutting Chai | Yes | No | Yes |
 | Slightly Bigger | Yes | Better with it. Without it, flat pictures replace the 3D scene | Yes, though a picture not seen before may be missing |
@@ -30,4 +31,5 @@ The version numbers were worked out from the features the code uses, not by tryi
 - The shared streak in Today's Forge starts from what each game had already saved. The Lineup only kept its latest day before 28 December 2026, so its earlier days can't be counted.
 - Days won in Clean Deck Daily count towards Today's Forge. Days played but not won don't.
 - Clean Deck Daily has 1,092 deals, one for each day until late December 2029. After that they repeat.
-- Upcoming days of The Lineup, Cutting Chai and Slightly Bigger can be worked out from the public source.
+- On an iPhone with the silent switch on, A Piano für Elise may have no sound. Keys that are missing are also shown along the bottom.
+- Upcoming days of A Piano für Elise, The Lineup, Cutting Chai and Slightly Bigger can be worked out from the public source.

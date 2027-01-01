@@ -1,0 +1,69 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<title>A Piano für Elise · The Game Forge</title>
+<meta name="description" content="Lower a grand piano down the front of a building on one rope. Every knock costs keys, and Elise plays Für Elise with whatever’s left. New every day.">
+<meta http-equiv="Content-Security-Policy" content="default-src 'self'; script-src 'self' https://static.cloudflareinsights.com; connect-src 'self' https://cloudflareinsights.com; img-src 'self' data:; style-src 'self'; font-src 'self'; base-uri 'none'; form-action 'none'; object-src 'none'">
+<meta name="theme-color" content="#1b1524">
+<link rel="canonical" href="https://thegameforge.win/piano-fur-elise/">
+<meta property="og:type" content="website">
+<meta property="og:site_name" content="The Game Forge">
+<meta property="og:title" content="A Piano für Elise">
+<meta property="og:description" content="One piano, one rope, fourteen floors. Elise plays whatever’s left of it.">
+<meta property="og:url" content="https://thegameforge.win/piano-fur-elise/">
+<meta property="og:image" content="https://thegameforge.win/piano-fur-elise/og.jpg">
+<meta property="og:image:width" content="1200">
+<meta property="og:image:height" content="630">
+<meta property="og:image:alt" content="Elise in a red dress, playing a grand piano in the street at sunset with most of its keys missing">
+<meta name="twitter:card" content="summary_large_image">
+<link rel="icon" type="image/svg+xml" href="/piano-fur-elise/mark-icon.svg">
+<link rel="apple-touch-icon" href="/piano-fur-elise/icon-180.png">
+<link rel="manifest" href="/manifest.json">
+<link rel="preload" href="/fonts/bodoni-moda-latin-wght-normal.woff2" as="font" type="font/woff2" crossorigin>
+<link rel="stylesheet" href="/fonts/fonts.css?v=17">
+<link rel="stylesheet" href="/piano-fur-elise/piano.css?v=17">
+<link rel="stylesheet" href="/assets/today.css?v=17">
+</head>
+<body data-at="load" data-look="dusk">
+<noscript><p>A Piano für Elise needs JavaScript to play.</p></noscript>
+<!--app-->
+<canvas id="c" aria-hidden="true"></canvas>
+<div class="shade up"></div><div class="shade dn"></div>
+<p id="near" aria-hidden="true"></p>
+
+<main id="home" class="layer">
+  <nav class="bar"><a class="round" id="hub" href="/" aria-label="The Game Forge, all games"><img src="/assets/mark.svg" alt="" width="28" height="27"></a><span class="grow"></span><button class="round" id="b-stats" aria-label="Statistics"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M5 19v-6M12 19V5M19 19v-9"/></svg></button><button class="round" id="b-set" aria-label="Settings and help"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M4 7.500h9M19 7.500h1M4 16.500h1M11 16.500h9"/><circle cx="16" cy="7.500" r="2.600"/><circle cx="8" cy="16.500" r="2.600"/></svg></button></nav>
+  <div class="low"><h1>A Piano für Elise</h1><p id="ask">Elise is waiting in the street.</p><p id="status"></p><button class="big" id="b-daily">Deliver today’s piano</button><div class="row"><button class="pill" id="b-endless">Endless</button><button class="pill" id="b-past">Past days</button><button class="pill" id="b-recital">Recital</button></div></div>
+</main>
+
+<section id="play" class="layer" aria-label="Game">
+  <div class="bar"><button class="round" id="b-quit" aria-label="Leave this piano"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M6.500 6.500l11 11M17.500 6.500l-11 11"/></svg></button><div id="count" aria-hidden="true"><b>88</b><span>keys</span></div><div class="round" id="rope" role="img" aria-label="Rope left"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M7 3.500q2.200 2.800 0 5.700t0 5.700 0 5.600" pathLength="100"/><path d="M12 3.500q2.200 2.800 0 5.700t0 5.700 0 5.600" pathLength="100"/><path d="M17 3.500q2.200 2.800 0 5.700t0 5.700 0 5.600" pathLength="100"/></svg></div></div>
+  <div class="low" id="lead"><h2 id="big"></h2><p id="sub"></p><div class="how" id="how"><i></i><span><b>Hold</b> to let the rope run.<br><b>Let go</b> to grab it.<small>The space bar works too.</small></span></div></div>
+</section>
+
+<div id="strip"><div id="row"></div></div>
+<div id="veil" class="on"></div>
+<div id="prog" aria-hidden="true"><h2>Für Elise</h2><p id="for"></p></div>
+
+<section id="show" class="layer" aria-label="Concert"><div class="bar"><button class="pill" id="b-skip">Skip</button><span class="grow"></span><button class="round" id="b-mute" aria-label="Sound" aria-pressed="true"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M4 9.500v5h3.500l4.500 4v-13l-4.500 4z" fill="currentColor"/><path class="on" d="M15.500 9a4.200 4.200 0 0 1 0 6M18 6.500a8 8 0 0 1 0 11"/><path class="off" d="M16 9.500l5 5M21 9.500l-5 5"/></svg></button></div></section>
+
+<section id="sent" class="layer" aria-labelledby="s-h"><div><h2 id="s-h">Someone sent you a piano.</h2><p>It was in one piece when it left.</p><button class="big" id="b-hear">Hear it</button><button class="link" id="b-no">Not now</button></div></section>
+
+<section id="over" class="layer" aria-labelledby="verdict" tabindex="-1"><div class="low">
+  <h2 id="verdict"></h2><p id="facts"></p><div id="parts"></div><div id="o-forge"></div>
+  <div class="btns"><button class="pill" id="o-home">Home</button><button class="big" id="o-main">Share</button></div>
+  <button class="link" id="o-again"></button><p id="o-next"></p>
+</div></section>
+
+<section id="flat" hidden><div><h2>This one needs 3D</h2><p>3D graphics are off or missing in this browser, so the piano can’t be lowered here. <a href="/status.html">Check this browser</a></p><div id="f-next"></div></div></section>
+
+<div id="scrim"></div>
+<section id="panel" class="sheet tall" role="dialog" aria-modal="true" aria-labelledby="p-h" aria-hidden="true"><div class="grab" aria-hidden="true"></div><header><h2 id="p-h"></h2><button class="x" id="p-x" aria-label="Close"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M7 7l10 10M17 7L7 17"/></svg></button></header><div id="p-b" class="body"></div></section>
+<div id="toast" role="status"></div>
+<div class="sr" id="live" aria-live="polite"></div>
+<!--/app-->
+<script type="module" src="/piano-fur-elise/app.js?v=17"></script>
+</body>
+</html>

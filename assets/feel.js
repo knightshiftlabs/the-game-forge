@@ -26,16 +26,18 @@ export function hold(b, { say, idle, more, twice, done, time = 1100 }) {
 // For a mouse: a main button leans a few pixels towards the pointer as it comes near. Touch screens get the button as it is.
 export function magnet(b, reach = 90) {
   if (!b || !matchMedia("(hover: hover) and (pointer: fine)").matches) return;
-  let x = 0, y = 0;
+  let x = 0, y = 0, seen = false;
   const move = (nx, ny) => { if (nx === x && ny === y) return; x = nx; y = ny; b.style.translate = x || y ? `${x.toFixed(1)}px ${y.toFixed(1)}px` : ""; };
   b.classList.add("magnet");
-  addEventListener("pointermove", e => {
+  const lean = e => {
+    if (!b.isConnected) { if (seen) removeEventListener("pointermove", lean); return; } seen = true; // a button that has left the page stops listening
     if (e.pointerType !== "mouse" || calm.matches) return move(0, 0);
     const r = b.getBoundingClientRect(); if (!r.width) return;
     const dx = e.clientX - (r.left + r.width / 2 - x), dy = e.clientY - (r.top + r.height / 2 - y);
     const out = Math.hypot(Math.max(0, Math.abs(dx) - r.width / 2), Math.max(0, Math.abs(dy) - r.height / 2)), pull = Math.max(0, 1 - out / reach);
     move(clamp(dx * .16 * pull, -14, 14), clamp(dy * .22 * pull, -9, 9));
-  }, { passive: true });
+  };
+  addEventListener("pointermove", lean, { passive: true });
   document.documentElement.addEventListener("pointerleave", () => move(0, 0));
 }
 

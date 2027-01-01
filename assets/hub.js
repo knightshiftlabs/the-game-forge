@@ -1,9 +1,10 @@
 // The hub shows, for each game, whether today's puzzle has been played. Everything comes from this device.
-import { localDate, store, registerOffline, LINEUP_STATS_KEY } from "/assets/forge.js?v=16";
-import { look, next, marks, card, share, can3d } from "/assets/today.js?v=16";
-import { magnet } from "/assets/feel.js?v=16";
-import { today as chaiDay, ROUNDS } from "/cutting-chai/daily.js?v=16";
-import { today as biggerDay } from "/slightly-bigger/daily.js?v=16";
+import { localDate, store, registerOffline, LINEUP_STATS_KEY } from "/assets/forge.js?v=17";
+import { look, next, marks, card, share, can3d, N, WORD } from "/assets/today.js?v=17";
+import { magnet } from "/assets/feel.js?v=17";
+import { today as chaiDay, ROUNDS } from "/cutting-chai/daily.js?v=17";
+import { today as biggerDay } from "/slightly-bigger/daily.js?v=17";
+import { today as pianoDay } from "/piano-fur-elise/daily.js?v=17";
 
 const s = store.get(LINEUP_STATS_KEY, null);
 const state = document.getElementById("lineup-state");
@@ -33,13 +34,18 @@ if (deck && won && [1, 2, 3].includes(won.s)) { deck.textContent = `Won today wi
 else if (deck && cd && cd.cur && cd.cur.n === dayNo && Array.isArray(cd.cur.log) && cd.cur.log.length) deck.textContent = "Today's deal is waiting where you left it.";
 if (deck && !(won && won.s) && !can3d()) deck.textContent = "Needs 3D graphics, which are off in this browser.";
 
+const piano = document.getElementById("piano-state"), pianos = store.get("mp_days", null), came = pianos && pianos[pianoDay()], hung = store.get("mp_run", null);
+if (piano && came && Number.isInteger(came.l)) { piano.textContent = `Delivered today with ${came.l} of 88 keys. A new building tomorrow.`; piano.classList.add("done"); }
+else if (piano && !can3d()) piano.textContent = "Needs 3D graphics, which are off in this browser.";
+else if (piano && hung && hung.day === pianoDay()) piano.textContent = "Today's piano is still hanging there.";
+
 // Today's Forge: shown once there is something to show, so a first visit is just the games.
 const box = document.getElementById("today");
 function forge() {
   const s = look(); box.hidden = !s.count && !s.streak; if (box.hidden) return;
   const n = next(s), a = document.getElementById("today-next"), b = document.getElementById("today-share"), days = `${s.streak}-day streak`;
-  document.getElementById("today-line").textContent = s.count === 4 ? `All four done.${s.streak > 1 ? ` ${days}.` : ""} Fresh ones at midnight.` : s.count ? `${s.count} of 4 played${s.streak > 1 ? `, ${days}` : ""}.` : `${days}. Play any one game to keep it.`;
-  document.getElementById("today-marks").replaceChildren(marks(s)); box.classList.toggle("full", s.count === 4);
+  document.getElementById("today-line").textContent = s.count === N ? `All ${WORD} done.${s.streak > 1 ? ` ${days}.` : ""} Fresh ones at midnight.` : s.count ? `${s.count} of ${N} played${s.streak > 1 ? `, ${days}` : ""}.` : `${days}. Play any one game to keep it.`;
+  document.getElementById("today-marks").replaceChildren(marks(s)); box.classList.toggle("full", s.count === N);
   a.hidden = !n; if (n) { a.href = n.url; a.textContent = `Want to play ${n.name} next?`; if (!s.count) a.textContent = `Want to play ${n.name}?`; }
   b.hidden = !s.count; let file = null; if (s.count) card(s).then(f => { file = f; }).catch(() => {});
   b.onclick = async () => { document.getElementById("today-say").textContent = await share(s, file); };
@@ -51,8 +57,8 @@ addEventListener("pageshow", e => { if (e.persisted) location.reload(); });
 
 registerOffline();
 
-// Cutting Chai, Slightly Bigger and Clean Deck Daily have their own stylesheets and do not join in the soft page-to-page fade, so skip it when going to them.
+// Every game but The Lineup has its own stylesheet and does not join in the soft page-to-page fade, so skip it when going to them.
 addEventListener("pageswap", e => {
   const to = e.activation && e.activation.entry && e.activation.entry.url;
-  if (e.viewTransition && to && /^\/(cutting-chai|slightly-bigger|clean-deck)\//.test(new URL(to).pathname)) e.viewTransition.skipTransition();
+  if (e.viewTransition && to && /^\/(piano-fur-elise|cutting-chai|slightly-bigger|clean-deck)\//.test(new URL(to).pathname)) e.viewTransition.skipTransition();
 });

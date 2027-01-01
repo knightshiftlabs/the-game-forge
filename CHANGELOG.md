@@ -2,6 +2,17 @@
 
 What changed on [thegameforge.win](https://thegameforge.win), newest first. Version numbers began with 1.0.0; how they work is in the [README](README.md#versions).
 
+## [1.3.0] - 2027-01-01
+
+### Added
+- A Piano für Elise. Lower a grand piano down the front of a building on one rope: hold to let it run, let go to grab it. Every knock costs keys, and Elise plays Für Elise with whatever’s left. There is a new building every day, gentle on Mondays and nasty on Sundays.
+- A bit more of Für Elise with every piano you deliver on its day. Two weeks gets her to the end, and Recital plays it all back, each part on the piano that came that day.
+- Send someone your piano. The link holds the wreck itself, so they hear it and then get the same building to beat. Nothing is kept on a server. There is a picture of the concert to share or save too.
+- Endless: one piano, no repairs, and buildings that get harder.
+
+### Changed
+- Today’s Forge, the front page and the status page now cover five games, with the newest first.
+
 ## [1.2.0] - 2026-12-31
 
 ### Changed

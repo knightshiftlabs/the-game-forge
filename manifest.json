@@ -16,6 +16,7 @@
     }
   ],
   "shortcuts": [
+    { "name": "A Piano für Elise", "url": "/piano-fur-elise/" },
     { "name": "The Lineup", "url": "/lineup/" },
     { "name": "Cutting Chai", "url": "/cutting-chai/" },
     { "name": "Slightly Bigger", "url": "/slightly-bigger/" },

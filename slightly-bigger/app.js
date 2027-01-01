@@ -1,9 +1,9 @@
 // Slightly Bigger: screens, clock, saves and sharing. The rules are in core.js, the 3D world in world.js.
-import { panel as nextUp, forget } from "/assets/today.js?v=16";
-import { hold, magnet, glide } from "/assets/feel.js?v=16";
-import * as C from "./core.js?v=16";
-import { World } from "./world.js?v=16";
-import { sound, setSound, wake, rest } from "./sound.js?v=16";
+import { panel as nextUp, forget } from "/assets/today.js?v=17";
+import { hold, magnet, glide } from "/assets/feel.js?v=17";
+import * as C from "./core.js?v=17";
+import { World } from "./world.js?v=17";
+import { sound, setSound, wake, rest } from "./sound.js?v=17";
 
 const $ = id => document.getElementById(id), clamp = (v, a, b) => (v < a ? a : v > b ? b : v), body = document.body;
 const store = {

@@ -8,6 +8,16 @@ There is no server, no account and no build step. The site is plain HTML, CSS an
 - Results are kept in the browser's local storage and never sent anywhere. A page must still work when storage is empty, damaged or blocked.
 - Days already played never change. Each game has a test that fails if one does.
 
+## A Piano für Elise
+
+- `piano-fur-elise/core.js` holds the rules with no drawing in them: how a building is made from a number, the swing, the knocks and which keys go. It always runs in steps of 1/120 of a second, so the same touches give the same result on any screen.
+- `daily.js` turns the date into a building. Day 1 is `LAUNCH` (months count from 0), and the weekday sets how hard it is. Changing it, or the building rules in `core.js`, rewrites days people have already played. `tests/piano.test.mjs` fails if a day moves, and plays the first eight weeks to make sure each can be finished without losing a key.
+- `score.js` is all 103 bars of Für Elise as text, one line per bar, from the [Mutopia Project](https://www.mutopiaproject.org) (CC0). It is played in 14 parts. Each piano delivered on its own day moves a player on by one.
+- `link.js` packs a piano into about 30 letters after the `#` of a link: the building, the keys left, how far out of tune they are, the time and the knocks. There is a check at the end, so a damaged link is refused.
+- `stage.js` is the show: the camera, the swing as you see it, the concert and the recital. `world.js` is the street (nine kinds of house, seven shops, a light for each weekday), `things.js` the piano, people, pigeons and obstacles, `kit.js` small helpers, and `app.js` the screens.
+- `sound.js` plays 23 recorded notes of the [Salamander Grand Piano](https://archive.org/details/SalamanderGrandPianoV3) (CC BY 3.0) and makes the bangs, creaks and wind itself. `lib/three.js` is three.js 0.159.0 cut down to the parts the game uses. Licences are in `piano-fur-elise/licences.txt`.
+- Results live in local storage under keys that start with `mp_`. A day's record is the same text as its link. A run left halfway is saved as the moments you touched and let go, and played again from the top to carry on.
+
 ## The Lineup
 
 - `lineup/daily.js` turns the date into a puzzle: 40 fact tables take turns, and five things are picked from the day's table. Nothing has to be generated, and there is no key or scheduled job.
@@ -39,10 +49,10 @@ There is no server, no account and no build step. The site is plain HTML, CSS an
 
 ## Today's Forge
 
-- `assets/today.js` reads the four games' own records and works out what was finished today, a streak that any one game keeps going, and the next game to suggest. Each game's result screen shows its card (`panel()`); the hub shows the full version.
-- `tgf_days` remembers which games were finished on which day, as one small number per day (The Lineup 1, Cutting Chai 2, Slightly Bigger 4, Clean Deck Daily 8, added together). `tl_days` keeps The Lineup's score for each day, because that game only remembers its latest. Both drop days older than 400.
+- `assets/today.js` reads the five games' own records and works out what was finished today, a streak that any one game keeps going, and the next game to suggest. Each game's result screen shows its card (`panel()`); the hub shows the full version.
+- `tgf_days` remembers which games were finished on which day, as one small number per day (The Lineup 1, Cutting Chai 2, Slightly Bigger 4, Clean Deck Daily 8, A Piano für Elise 16, added together). `tl_days` keeps The Lineup's score for each day, because that game only remembers its latest. Both drop days older than 400.
 - Only the day's own game, finished on the day, counts. Past days, practice and Endless do not.
-- Clean Deck Daily is never suggested in a browser that cannot draw 3D.
+- A Piano für Elise and Clean Deck Daily are never suggested in a browser that cannot draw 3D.
 
 ## Where things are
 
@@ -52,6 +62,7 @@ There is no server, no account and no build step. The site is plain HTML, CSS an
 | `assets/feel.js` | Small touches the games share: hold to confirm, a button that leans towards a mouse, and a highlight that glides |
 | `assets/today.js`, `today.css` | Today's Forge: what was finished today, the shared streak, the next game, and the picture to share |
 | `assets/friends.js` | The cast both games share, and how to draw them |
+| `piano-fur-elise/` | A Piano für Elise: page, styles, screens (`app.js`), show (`stage.js`, `world.js`, `things.js`, `kit.js`), rules (`core.js`), day (`daily.js`), music (`score.js`), links (`link.js`), sound (`sound.js`, `snd/`) |
 | `lineup/` | The Lineup: page, styles, the queue (`line.js`), scoring, sound, facts (`tables.js`), day (`daily.js`) |
 | `cutting-chai/` | Cutting Chai: page, styles, game, and the day generator |
 | `slightly-bigger/` | Slightly Bigger: page, styles, game (`app.js`), 3D world (`world.js`), rules (`core.js`), word list (`things.js`), day (`daily.js`), pictures (`art/`) |
@@ -62,7 +73,7 @@ There is no server, no account and no build step. The site is plain HTML, CSS an
 | `docs/` | This page, accessibility, and browsers and known limits |
 | `privacy.html`, `terms.html`, `status.html` | Privacy, terms, and a page that checks two things separately: today's games are in place, and this browser can open them |
 | `sw.js` | Service worker (lets the site open offline) |
-| `fonts/` | Inter, hosted here (SIL Open Font License). Apple devices use their own system font instead |
+| `fonts/` | Inter, and Bodoni Moda for A Piano für Elise, hosted here (SIL Open Font License). Apple devices use their own system font instead of Inter |
 
 ## Changing a style or a script
 

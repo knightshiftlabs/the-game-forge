@@ -7,8 +7,8 @@ import path from "node:path";
 import { fileURLToPath } from "node:url";
 
 const ROOT = path.resolve(path.dirname(fileURLToPath(import.meta.url)), "..");
-export const PAGES = ["index.html", "privacy.html", "terms.html", "status.html", "404.html", "lineup/index.html", "cutting-chai/index.html", "slightly-bigger/index.html", "clean-deck/index.html"];
-export const SCRIPTS = ["assets/hub.js", "assets/today.js", "assets/status.js", "assets/forge.js", "lineup/app.js", "lineup/daily.js", "lineup/line.js", "lineup/sound.js", "cutting-chai/game.js", "slightly-bigger/app.js", "slightly-bigger/core.js", "slightly-bigger/world.js"];
+export const PAGES = ["index.html", "privacy.html", "terms.html", "status.html", "404.html", "lineup/index.html", "cutting-chai/index.html", "slightly-bigger/index.html", "clean-deck/index.html", "piano-fur-elise/index.html"];
+export const SCRIPTS = ["assets/hub.js", "assets/today.js", "assets/status.js", "assets/forge.js", "lineup/app.js", "lineup/daily.js", "lineup/line.js", "lineup/sound.js", "cutting-chai/game.js", "slightly-bigger/app.js", "slightly-bigger/core.js", "slightly-bigger/world.js", ...["app", "stage", "world", "things", "kit", "sound", "link"].map(f => `piano-fur-elise/${f}.js`)];
 
 // links in pages; import lines in scripts (never plain mentions elsewhere)
 const LINK = /((?:href|src)=")(\/[\w\-./]+\.(?:css|js))(?:\?v=\d+)?(")/g;
