@@ -1,12 +1,12 @@
 // The Lineup: loads today's puzzle for the player's own date, runs the game, keeps stats on this device only.
-import { panel, keepLineup } from "/assets/today.js?v=17";
-import { magnet } from "/assets/feel.js?v=17";
-import { localDate, addDays, dayNumber, store, toast, swap, registerOffline, LINEUP_STATS_KEY } from "/assets/forge.js?v=17";
-import { grade, shareText, summary, resultMessage, liveStreak, recordGame, untilMidnight, cleanPuzzle, correctOrderOf, arrivalOrder, scaleOf } from "./scoring.js?v=17";
-import { FIRST, puzzleFor, categoryFor, closest, daysBefore } from "./daily.js?v=17";
-import { CHECKED } from "./tables.js?v=17";
-import { Line } from "./line.js?v=17";
-import * as sound from "./sound.js?v=17";
+import { panel, keepLineup } from "/assets/today.js?v=18";
+import { magnet } from "/assets/feel.js?v=18";
+import { localDate, addDays, dayNumber, store, toast, swap, registerOffline, LINEUP_STATS_KEY } from "/assets/forge.js?v=18";
+import { grade, shareText, summary, resultMessage, liveStreak, recordGame, untilMidnight, cleanPuzzle, correctOrderOf, arrivalOrder, scaleOf } from "./scoring.js?v=18";
+import { FIRST, puzzleFor, categoryFor, closest, daysBefore } from "./daily.js?v=18";
+import { CHECKED } from "./tables.js?v=18";
+import { Line } from "./line.js?v=18";
+import * as sound from "./sound.js?v=18";
 
 const $ = id => document.getElementById(id);
 const el = {

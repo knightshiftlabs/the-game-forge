@@ -1,11 +1,11 @@
 // A Piano für Elise: the show. Everything you see in 3D, the swing itself, and the concert at the end. The screens are in app.js.
-import * as THREE from "./lib/three.js?v=17";
-import { DT, PH, PIVOT, START, TOP, KEYS, clamp } from "./core.js?v=17";
-import { makeWorld, LOOKS, Z } from "./world.js?v=17";
-import { makePiano, makeElise, makeRow, neighbour, nightshirt, hungUp, Birds, Crowd, dark, keyX, KEYY, KEYZ } from "./things.js?v=17";
-import { Bits, Spring, V, canvas, M, rod, stretch, put, scrap } from "./kit.js?v=17";
-import { SIX } from "./score.js?v=17";
-import * as snd from "./sound.js?v=17";
+import * as THREE from "./lib/three.js?v=18";
+import { DT, PH, PIVOT, START, TOP, KEYS, clamp } from "./core.js?v=18";
+import { makeWorld, LOOKS, Z } from "./world.js?v=18";
+import { makePiano, makeElise, makeRow, neighbour, nightshirt, hungUp, Birds, Crowd, dark, keyX, KEYY, KEYZ } from "./things.js?v=18";
+import { Bits, Spring, V, canvas, M, rod, stretch, put, scrap } from "./kit.js?v=18";
+import { SIX } from "./score.js?v=18";
+import * as snd from "./sound.js?v=18";
 
 const rand = (a = 1, b = 0) => b + Math.random() * (a - b), ease = t => (t < .5 ? 4 * t * t * t : 1 - (2 - 2 * t) ** 3 / 2), soft = (dt, k) => 1 - Math.exp(-dt * k), FOV = Math.tan(18 * Math.PI / 180);
 export const REST = PH / 2; // how high the middle of the piano is once it is standing in the street
@@ -125,6 +125,7 @@ export class Stage {
 
   /* ---------- every frame ---------- */
   tick(dt) {
+    this.W.calm += ((this.focus || 0) - this.W.calm) * (1 - Math.exp(-dt * 4)); // the wall steps back while there is something to hit
     this.t += dt; if (this.queue.length) { const due = this.queue.filter(q => q.at <= this.t); if (due.length) { this.queue = this.queue.filter(q => q.at > this.t); due.forEach(q => q.fn()); } }
     if (this.mode === "concert") { this.play(dt); this.P.tick(dt, 0); this.film(dt); } else if (this.d) this.swing(dt);
     this.scare = false; this.bits.step(dt); this.W.weather(dt, this.look.y);

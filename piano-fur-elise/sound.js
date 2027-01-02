@@ -1,5 +1,5 @@
 // A Piano für Elise: sound. The notes are a recorded concert grand (see licences.txt); the bangs, creaks and wind are made here.
-import { clamp } from "./core.js?v=17";
+import { clamp } from "./core.js?v=18";
 const NAMES = { C: 0, Ds: 3, Fs: 6, A: 9 }, BASE = {}; for (let o = 1; o < 8; o++) for (const n in NAMES) { const m = 12 * (o + 1) + NAMES[n]; if (m >= 33 && m <= 99) BASE[n + o] = m; }
 const file = (typeof window !== "undefined" && typeof window.SND === "function" && window.SND) || (n => fetch(new URL(`./snd/${n}.mp3`, import.meta.url)).then(r => r.arrayBuffer()));
 let ctx, bus, room, hiss, wind, run, on = true, raw = null, bufs = {};

@@ -2,6 +2,12 @@
 
 What changed on [thegameforge.win](https://thegameforge.win), newest first. Version numbers began with 1.0.0; how they work is in the [README](README.md#versions).
 
+## [1.3.1] - 2027-01-02
+
+### Changed
+- A Piano für Elise: it is much easier to see what you can hit. The wall goes quiet while you lower the piano, and everything that can knock keys off has the same bright edge, in every light. Nothing about the buildings or the difficulty changed.
+- "Mind the piano!" no longer appears over the next thing in your way.
+
 ## [1.3.0] - 2027-01-01
 
 ### Added

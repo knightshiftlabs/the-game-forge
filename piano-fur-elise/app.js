@@ -1,14 +1,14 @@
 // A Piano für Elise: screens, days, saves, links and sharing. The rules are in core.js, the show is in stage.js.
-import { panel as nextUp, forget } from "/assets/today.js?v=17";
-import { hold, magnet, glide } from "/assets/feel.js?v=17";
-import { building, Drop, KEYS, clamp } from "./core.js?v=17";
-import { today, dateOf, plan, weekday, WEEK, MOOD } from "./daily.js?v=17";
-import { PARTS, part, needed, through } from "./score.js?v=17";
-import { pack, unpack, roughly } from "./link.js?v=17";
-import { dark, whites } from "./things.js?v=17";
-import { LOOKS } from "./world.js?v=17";
-import { Stage } from "./stage.js?v=17";
-import * as snd from "./sound.js?v=17";
+import { panel as nextUp, forget } from "/assets/today.js?v=18";
+import { hold, magnet, glide } from "/assets/feel.js?v=18";
+import { building, Drop, KEYS, clamp } from "./core.js?v=18";
+import { today, dateOf, plan, weekday, WEEK, MOOD } from "./daily.js?v=18";
+import { PARTS, part, needed, through } from "./score.js?v=18";
+import { pack, unpack, roughly } from "./link.js?v=18";
+import { dark, whites } from "./things.js?v=18";
+import { LOOKS } from "./world.js?v=18";
+import { Stage } from "./stage.js?v=18";
+import * as snd from "./sound.js?v=18";
 
 const $ = id => document.getElementById(id), body = document.body, SITE = "https://thegameforge.win/piano-fur-elise/";
 const store = {
@@ -39,14 +39,14 @@ let shown = KEYS, tickT = 0; const count = n => { shown = n; $("count").firstEle
 
 // ── the show ──
 let run = null, stage = null, at = "load", panel = null, sent = null, photo = null, hinted = plays > 1;
-const go = s => { at = body.dataset.at = s; $("home").inert = s !== "home"; $("play").inert = !["ready", "drop", "down"].includes(s); $("show").inert = s !== "concert"; $("over").inert = s !== "over"; $("sent").inert = s !== "sent"; if (stage) stage.lift = s === "over"; };
+const go = s => { at = body.dataset.at = s; $("home").inert = s !== "home"; $("play").inert = !["ready", "drop", "down"].includes(s); $("show").inert = s !== "concert"; $("over").inert = s !== "over"; $("sent").inert = s !== "sent"; if (stage) { stage.lift = s === "over"; stage.focus = s === "ready" || s === "drop" ? 1 : 0; } };
 const near = (t, x, y) => { const e = $("near"); e.textContent = t; e.style.left = x === undefined ? "50%" : clamp(x, 60, innerWidth - 60) + "px"; e.style.top = y === undefined ? "26%" : y + "px"; again(e, "on"); setTimeout(() => e.textContent === t && e.classList.remove("on"), 1400); };
 const say = {
   up() { if (at === "load") arrive(); },
   left() { K.forEach((e, i) => { if (!run.drop.keys[i] && !e.classList.contains("gone")) { e.style.transitionDelay = Math.random() * 180 + "ms"; e.classList.add("gone"); } }); again($("count"), "dip"); },
   note: strike, part(i) { const it = recital && recital[i]; if (it) { setKeys(it.piano.keys); $("for").textContent = it.label; } }, finished: () => over(true),
   event(e) {
-    if (e.type === "go") { go("drop"); lit = 9; } if (e.type === "grab") buzz(8); if (e.type === "hit") { buzz([18, 30, 26]); if (run.drop.hits === 1 && !run.drop.snapped) near("Mind the piano!", innerWidth / 2, innerHeight * .46); }
+    if (e.type === "go") { go("drop"); lit = 9; } if (e.type === "grab") buzz(8); if (e.type === "hit") { buzz([18, 30, 26]); if (run.drop.hits === 1 && !run.drop.snapped) near("Mind the piano!", innerWidth / 2, Math.max(104, innerHeight * .145)); }
     if (e.type === "past" && e.near < .28 && !run.drop.snapped) { const [x, y] = stage.onGlass(run.drop.x, run.drop.y, 3.9); near(Math.max(1, Math.round(e.near * 58)) + " cm", x, y - 96); }
     if (e.type === "strand") { buzz(30); near(e.left > 1 ? "Two strands left" : "One strand left"); tell(e.left > 1 ? "Two strands of rope left" : "One strand of rope left"); } if (e.type === "snap") buzz([40, 40, 60]); if (e.type === "land") { buzz(e.snapped ? [80, 40, 120] : e.v > 2.6 ? 40 : 12); landed(); }
   },

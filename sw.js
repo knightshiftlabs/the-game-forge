@@ -3,17 +3,17 @@
 // puzzle reaches players straight away. The saved copy is only a fallback when the player is offline.
 // Fonts, Slightly Bigger's pictures and A Piano für Elise's notes: saved copy first (they never change; a release clears them).
 // The notes are 690 KB, so they are saved when somebody opens that game, not for everyone. Anything on another website is not touched here at all.
-const CACHE = 'forge-v17';
+const CACHE = 'forge-v18';
 const SHELL = [
   '/', '/lineup/', '/privacy.html', '/terms.html', '/status.html',
-  '/assets/forge.css?v=17', '/assets/forge.js?v=17', '/assets/friends.js?v=17', '/assets/hub.css?v=17', '/assets/hub.js?v=17', '/assets/today.js?v=17', '/assets/feel.js?v=17', '/assets/today.css?v=17', '/assets/legal.css?v=17', '/assets/status.js?v=17', '/assets/mark.svg',
-  '/lineup/lineup.css?v=17', '/lineup/app.js?v=17', '/lineup/daily.js?v=17', '/lineup/tables.js?v=17', '/lineup/line.js?v=17', '/lineup/scoring.js?v=17', '/lineup/sound.js?v=17',
+  '/assets/forge.css?v=18', '/assets/forge.js?v=18', '/assets/friends.js?v=18', '/assets/hub.css?v=18', '/assets/hub.js?v=18', '/assets/today.js?v=18', '/assets/feel.js?v=18', '/assets/today.css?v=18', '/assets/legal.css?v=18', '/assets/status.js?v=18', '/assets/mark.svg',
+  '/lineup/lineup.css?v=18', '/lineup/app.js?v=18', '/lineup/daily.js?v=18', '/lineup/tables.js?v=18', '/lineup/line.js?v=18', '/lineup/scoring.js?v=18', '/lineup/sound.js?v=18',
   '/lineup/mark.svg',
-  '/cutting-chai/', '/cutting-chai/chai.css?v=17', '/cutting-chai/game.js?v=17', '/cutting-chai/daily.js?v=17', '/cutting-chai/mark-icon.svg',
-  '/slightly-bigger/', '/slightly-bigger/bigger.css?v=17', '/slightly-bigger/app.js?v=17', '/slightly-bigger/core.js?v=17', '/slightly-bigger/daily.js?v=17', '/slightly-bigger/things.js?v=17', '/slightly-bigger/world.js?v=17', '/slightly-bigger/sound.js?v=17', '/slightly-bigger/lib/three.js?v=17', '/slightly-bigger/mark-icon.svg', '/slightly-bigger/art/land.webp',
-  '/clean-deck/', '/clean-deck/daily.css?v=17', '/clean-deck/font.css?v=17', '/clean-deck/engine.js?v=17', '/clean-deck/daily.js?v=17', '/clean-deck/lib/three.min.js?v=17', '/clean-deck/audio/fx.mp3', '/clean-deck/mark-icon.svg',
-  '/piano-fur-elise/', '/piano-fur-elise/piano.css?v=17', '/piano-fur-elise/app.js?v=17', '/piano-fur-elise/stage.js?v=17', '/piano-fur-elise/world.js?v=17', '/piano-fur-elise/things.js?v=17', '/piano-fur-elise/kit.js?v=17', '/piano-fur-elise/sound.js?v=17', '/piano-fur-elise/link.js?v=17', '/piano-fur-elise/core.js?v=17', '/piano-fur-elise/daily.js?v=17', '/piano-fur-elise/score.js?v=17', '/piano-fur-elise/lib/three.js?v=17', '/piano-fur-elise/mark-icon.svg', '/fonts/bodoni-moda-latin-wght-normal.woff2', '/fonts/bodoni-moda-latin-wght-italic.woff2',
-  '/fonts/fonts.css?v=17', '/fonts/inter-latin-400-normal.woff2', '/fonts/inter-latin-500-normal.woff2', '/fonts/inter-latin-600-normal.woff2',
+  '/cutting-chai/', '/cutting-chai/chai.css?v=18', '/cutting-chai/game.js?v=18', '/cutting-chai/daily.js?v=18', '/cutting-chai/mark-icon.svg',
+  '/slightly-bigger/', '/slightly-bigger/bigger.css?v=18', '/slightly-bigger/app.js?v=18', '/slightly-bigger/core.js?v=18', '/slightly-bigger/daily.js?v=18', '/slightly-bigger/things.js?v=18', '/slightly-bigger/world.js?v=18', '/slightly-bigger/sound.js?v=18', '/slightly-bigger/lib/three.js?v=18', '/slightly-bigger/mark-icon.svg', '/slightly-bigger/art/land.webp',
+  '/clean-deck/', '/clean-deck/daily.css?v=18', '/clean-deck/font.css?v=18', '/clean-deck/engine.js?v=18', '/clean-deck/daily.js?v=18', '/clean-deck/lib/three.min.js?v=18', '/clean-deck/audio/fx.mp3', '/clean-deck/mark-icon.svg',
+  '/piano-fur-elise/', '/piano-fur-elise/piano.css?v=18', '/piano-fur-elise/app.js?v=18', '/piano-fur-elise/stage.js?v=18', '/piano-fur-elise/world.js?v=18', '/piano-fur-elise/things.js?v=18', '/piano-fur-elise/kit.js?v=18', '/piano-fur-elise/sound.js?v=18', '/piano-fur-elise/link.js?v=18', '/piano-fur-elise/core.js?v=18', '/piano-fur-elise/daily.js?v=18', '/piano-fur-elise/score.js?v=18', '/piano-fur-elise/lib/three.js?v=18', '/piano-fur-elise/mark-icon.svg', '/fonts/bodoni-moda-latin-wght-normal.woff2', '/fonts/bodoni-moda-latin-wght-italic.woff2',
+  '/fonts/fonts.css?v=18', '/fonts/inter-latin-400-normal.woff2', '/fonts/inter-latin-500-normal.woff2', '/fonts/inter-latin-600-normal.woff2',
   '/fonts/inter-latin-700-normal.woff2', '/assets/art-lineup.jpg', '/assets/art-chai.jpg', '/assets/art-bigger.jpg', '/assets/art-cleandeck.jpg', '/assets/art-piano.jpg', '/lineup/mark-icon.svg',
 ];
 

@@ -1,7 +1,7 @@
 // The Lineup: works out each day's puzzle from the date and the fact tables. No server, no key, nothing to run.
 // Everyone gets the same five on the same date, and any past day can be worked out again.
-import { TABLES } from "./tables.js?v=17";
-import { dayNumber, addDays } from "/assets/forge.js?v=17";
+import { TABLES } from "./tables.js?v=18";
+import { dayNumber, addDays } from "/assets/forge.js?v=18";
 
 export const FIRST = "2026-12-29"; // earlier days are files in /lineup/puzzles/
 

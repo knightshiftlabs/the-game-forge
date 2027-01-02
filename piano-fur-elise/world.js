@@ -1,19 +1,19 @@
 // A Piano für Elise: the street. One tall house front, different every day, and the view down the road for the concert.
-import * as THREE from "./lib/three.js?v=17";
-import { Batch, M, box, put, canvas, lathe, scrap, V } from "./kit.js?v=17";
-import { GROUND, FLOOR, FLOORS, TOP, PIVOT, rng, clamp } from "./core.js?v=17";
+import * as THREE from "./lib/three.js?v=18";
+import { Batch, M, box, put, canvas, lathe, scrap, V } from "./kit.js?v=18";
+import { GROUND, FLOOR, FLOORS, TOP, PIVOT, rng, clamp } from "./core.js?v=18";
 
 export const Z = 3.9, HALF = 12.25; // the piano hangs this far out from the wall
 
 // The light, one for each day of the week. dark: the colour behind white words. share: how many windows are lit.
 export const LOOKS = [
-  { name: "morning", sky: [0xffe3cf, 0xc3cfe8, 0x6c93cf, 0xffc9a0], sun: [0xffe7cf, 2.9, -.52, .46, .72], hemi: [0xc3d6ff, 0xa48c80, 1.25], rim: [0xffc08f, 1.6], expose: .92, lit: .42, share: .16, lamp: .12, haze: 0xd9b7bb, dark: "44, 48, 88" },
-  { name: "noon", sky: [0xe9f3ff, 0x9fcaf2, 0x2f74c8, 0xfff1d0], sun: [0xfff3e0, 3.5, -.3, .72, .62], hemi: [0xbfdcff, 0xb29a84, 1.3], rim: [0xfff0d6, 1.3], expose: .86, lit: .2, share: .06, lamp: 0, haze: 0xb9cfe4, dark: "22, 52, 98" },
-  { name: "afternoon", sky: [0xfff0d6, 0xa9cde9, 0x3f7fc4, 0xffdca0], sun: [0xffe4b8, 3.5, -.58, .46, .67], hemi: [0xb9d3f5, 0xb08f72, 1.2], rim: [0xffc98a, 2.2], expose: .88, lit: .3, share: .1, lamp: 0, haze: 0xd8c6b4, dark: "40, 46, 78" },
-  { name: "rain", sky: [0xb4bcc8, 0x8893a3, 0x5a6678, 0xc9ced6], sun: [0xdbe6f5, 1.25, -.3, .7, .65], hemi: [0xc2cfe0, 0x76717c, 1.75], rim: [0xffb878, 1.5], expose: .86, lit: .8, share: .46, lamp: .5, haze: 0x98a1b0, dark: "28, 34, 50", rain: true },
-  { name: "dusk", sky: [0xffc08f, 0xc793a6, 0x33406f, 0xff9a55], sun: [0xffd9ae, 3.1, -.42, .5, .76], hemi: [0x9db2e6, 0x8a5f4c, 1.15], rim: [0xff9d5c, 3], expose: .92, lit: .85, share: .32, lamp: .5, haze: 0xd58d78, dark: "24, 16, 32" },
-  { name: "gold", sky: [0xffbe83, 0xe58d77, 0x5a5b93, 0xff9440], sun: [0xffc37c, 3.5, -.66, .36, .66], hemi: [0xb9b0d8, 0x9a6444, 1.05], rim: [0xffa24a, 3.4], expose: .9, lit: .7, share: .24, lamp: .35, haze: 0xe79f6c, dark: "44, 22, 30" },
-  { name: "night", sky: [0x4d4778, 0x262d5e, 0x0b1032, 0x7a6bb0], sun: [0xa9c1ff, 1.5, .4, .62, .68], hemi: [0x5d70c4, 0x2c2738, .85], rim: [0x7e92e6, .9], expose: 1.0, lit: 1.15, share: .44, lamp: .8, haze: 0x23234a, houses: .42, dark: "9, 10, 28", stars: true },
+  { name: "morning", sky: [0xffe3cf, 0xc3cfe8, 0x6c93cf, 0xffc9a0], sun: [0xffe7cf, 2.9, -.52, .46, .72], hemi: [0xc3d6ff, 0xa48c80, 1.25], rim: [0xffc08f, 1.6], quiet: [.66, .62, .66], expose: .92, lit: .42, share: .16, lamp: .12, haze: 0xd9b7bb, dark: "44, 48, 88" },
+  { name: "noon", sky: [0xe9f3ff, 0x9fcaf2, 0x2f74c8, 0xfff1d0], sun: [0xfff3e0, 3.5, -.3, .72, .62], hemi: [0xbfdcff, 0xb29a84, 1.3], rim: [0xfff0d6, 1.3], quiet: [.66, .68, .72], expose: .86, lit: .2, share: .06, lamp: 0, haze: 0xb9cfe4, dark: "22, 52, 98" },
+  { name: "afternoon", sky: [0xfff0d6, 0xa9cde9, 0x3f7fc4, 0xffdca0], sun: [0xffe4b8, 3.5, -.58, .46, .67], hemi: [0xb9d3f5, 0xb08f72, 1.2], rim: [0xffc98a, 2.2], quiet: [.68, .64, .62], expose: .88, lit: .3, share: .1, lamp: 0, haze: 0xd8c6b4, dark: "40, 46, 78" },
+  { name: "rain", sky: [0xb4bcc8, 0x8893a3, 0x5a6678, 0xc9ced6], sun: [0xdbe6f5, 1.25, -.3, .7, .65], hemi: [0xc2cfe0, 0x76717c, 1.75], rim: [0xffb878, 1.5], quiet: [.62, .65, .7], expose: .86, lit: .8, share: .46, lamp: .5, haze: 0x98a1b0, dark: "28, 34, 50", rain: true },
+  { name: "dusk", sky: [0xffc08f, 0xc793a6, 0x33406f, 0xff9a55], sun: [0xffd9ae, 3.1, -.42, .5, .76], hemi: [0x9db2e6, 0x8a5f4c, 1.15], rim: [0xff9d5c, 3], quiet: [.72, .63, .61], expose: .92, lit: .85, share: .32, lamp: .5, haze: 0xd58d78, dark: "24, 16, 32" },
+  { name: "gold", sky: [0xffbe83, 0xe58d77, 0x5a5b93, 0xff9440], sun: [0xffc37c, 3.5, -.66, .36, .66], hemi: [0xb9b0d8, 0x9a6444, 1.05], rim: [0xffa24a, 3.4], quiet: [.74, .62, .56], expose: .9, lit: .7, share: .24, lamp: .35, haze: 0xe79f6c, dark: "44, 22, 30" },
+  { name: "night", sky: [0x4d4778, 0x262d5e, 0x0b1032, 0x7a6bb0], sun: [0xa9c1ff, 1.5, .4, .62, .68], hemi: [0x5d70c4, 0x2c2738, .85], rim: [0x7e92e6, .9], quiet: [.39, .43, .62], expose: 1.0, lit: 1.15, share: .44, lamp: .8, haze: 0x23234a, houses: .42, dark: "9, 10, 28", stars: true },
 ];
 
 const HOUSES = [ // stone, pattern, shutters, doors and shop, blinds
@@ -90,12 +90,16 @@ export function makeWorld(scene, renderer) {
     gold: M(0xe0b25c, { metalness: .75, roughness: .32 }), iron: M(0x202227, { roughness: .55, metalness: .4 }), wood: M(0x6b4630, { roughness: .8 }), shop: M(0x3a2413, { emissive: 0xffffff, emissiveIntensity: .95, roughness: .35 }),
   };
 
+  // During a run the wall steps back: its colours close in on one quiet tone, so whatever can be hit stands out. 0 is the street as it is, 1 is a run.
+  const calm = { value: 0 }, tone = { value: new THREE.Color() }, quiet = s => { s.uniforms.calm = calm; s.uniforms.tone = tone; s.fragmentShader = "uniform float calm; uniform vec3 tone;\n" + s.fragmentShader.replace("#include <dithering_fragment>", "#include <dithering_fragment>\n float gl = dot(gl_FragColor.rgb, vec3(.3, .59, .11)); gl_FragColor.rgb = mix(gl_FragColor.rgb, tone * (.72 + .5 * gl), calm * .74);"); };
+  for (const k of ["stone", "trim", "frame", "glass", "lit", "shutter"]) mats[k].onBeforeCompile = quiet;
+
   /* ---------- the house front, built again for each address ---------- */
   let front = null, sign = null, shown = "";
   function dress(seed, look) {
     const l = LOOKS[look], q = rng(seed ^ 0x5bd1e995), H = HOUSES[Math.floor(q() * HOUSES.length)], shop = Math.floor(q() * SHOPS.length), head = Math.floor(q() * 3), id = `${seed}|${look}`; if (id === shown) return; shown = id;
     if (front) { scrap(front); root.remove(front); if (sign) sign.material.map.dispose(); mats.shop.emissiveMap?.dispose(); } front = new THREE.Group(); root.add(front);
-    mats.stone.color.set(H[0]); mats.stone.map = X[H[1]]; mats.stone.needsUpdate = true; mats.shutter.color.set(H[2] || 0xffffff); mats.door.color.set(H[3]); mats.shop.emissiveMap = shopPic(shop); mats.shop.needsUpdate = true;
+    mats.stone.color.set(H[0]); mats.stone.map = X[H[1]]; mats.stone.needsUpdate = true; mats.shutter.color.set(H[2] || 0xffffff); { const c = new THREE.Color(H[0]), a = []; c.convertLinearToSRGB().toArray(a); const g = (a[0] + a[1] + a[2]) / 3, t = a.map((v, i) => (g + (v - g) * .8) * l.quiet[i]), m = (t[0] + t[1] + t[2]) / 3; tone.value.setRGB(...t.map(v => v * Math.min(1, .46 / m))); } // never so pale that the bright edges get lost mats.door.color.set(H[3]); mats.shop.emissiveMap = shopPic(shop); mats.shop.needsUpdate = true;
     const B = new Batch(), PL = new THREE.PlaneGeometry(1.5, 2.02), ARCH = new THREE.TorusGeometry(.82, .1, 6, 18, Math.PI), wide = H[2] ? 0 : .12;
     B.add(mats.stone, plane(HALF * 2, FLOORS * FLOOR + .5, 3.5, 3), 0, GROUND + FLOORS * FLOOR / 2 + .25, 0);
     for (let f = 0; f < FLOORS; f++) {
@@ -163,6 +167,7 @@ export function makeWorld(scene, renderer) {
   return {
     mats, late, sky, dress,
     get look() { return L; },
+    get calm() { return calm.value; }, set calm(v) { calm.value = v; },
     // the whole mood of a day
     light(i) {
       if (i === look) return; look = i; L = LOOKS[i]; sky.set(L); renderer.toneMappingExposure = L.expose; if (env) env.dispose(); env = makeEnv(renderer, L); scene.environment = env.texture;

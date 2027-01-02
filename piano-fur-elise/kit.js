@@ -1,7 +1,7 @@
 // A Piano für Elise: small helpers for making shapes.
-import * as THREE from "./lib/three.js?v=17";
-import { mergeGeometries } from "./lib/three.js?v=17";
-import { clamp } from "./core.js?v=17";
+import * as THREE from "./lib/three.js?v=18";
+import { mergeGeometries } from "./lib/three.js?v=18";
+import { clamp } from "./core.js?v=18";
 
 export const M = (color, o = {}) => new THREE.MeshStandardMaterial({ color, roughness: .85, ...o });
 export const put = (m, x = 0, y = 0, z = 0) => { m.position.set(x, y, z); m.castShadow = m.receiveShadow = true; return m; };

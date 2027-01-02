@@ -1,7 +1,7 @@
 // A piano in a link. Everything a friend needs to hear it, and to play the same building, fits in about 30 letters after the #.
 // Nothing is stored anywhere: whoever has the link has the piano. What comes after a # is never sent to the website.
-import { KEYS, clamp } from "./core.js?v=17";
-import { needed, PARTS } from "./score.js?v=17";
+import { KEYS, clamp } from "./core.js?v=18";
+import { needed, PARTS } from "./score.js?v=18";
 
 const ABC = "ABCDEFGHIJKLMNOPQRSTUVWXYZabcdefghijklmnopqrstuvwxyz0123456789-_", TUNED = [-40, -27, -14, 0, 0, 14, 27, 40], END = "e"; // ends in a letter, so no chat app trims it
 const near = c => { let b = 3; TUNED.forEach((v, i) => { if (Math.abs(v - c) < Math.abs(TUNED[b] - c)) b = i; }); return b; };
